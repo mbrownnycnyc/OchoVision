@@ -8,6 +8,25 @@ import verify
 from classify import CAT_IDS, CATS, SPORTS, UNKNOWN, offtopic, rate, sport_of
 from common import ROOT, load, media_id, post_media, save, valid
 
+# Where FRAMES in public/js/player.js and YouTube's script load their players from. PeerTube has many hosts; those come from the guide.
+PLAYERS = ["www.youtube.com", "vkvideo.ru", "geo.dailymotion.com", "player.vimeo.com", "streamable.com", "archive.org",
+           "player.bilibili.com", "embed.nicovideo.jp", "rutube.ru"]
+
+
+def frame_src(items):
+    """The Content Security Policy rule that lets the page embed the players it needs and no other site."""
+    return " ".join(["frame-src"] + [f"https://{h}" for h in PLAYERS + sorted({x["v"].split("/")[0] for x in items if x["p"] == "p"})])
+
+
+def allow_frames(items):
+    for name in ("public/_headers", "deploy/nginx.conf"):
+        f = ROOT / name
+        text, n = re.subn(r"frame-src [^;]+", frame_src(items), f.read_text())
+        if n != 1:
+            raise SystemExit(f"{name}: expected one frame-src rule, found {n}")
+        f.write_text(text)
+
+
 CHANNELS = [
     # number, call sign, name, rule
     (2, "OCHO JR", "Kids and family", {"maxRating": 0}),
@@ -148,6 +167,7 @@ def main():
              "sports": [{"n": SPORTS[s]["name"], "c": cat[SPORTS[s]["cat"]]} for s in used],
              "channels": channels, "items": items}
     save("public/data/guide.json", guide, separators=(",", ":"))
+    allow_frames(items)
 
     years = Counter(x["y"] for x in items if "l" not in x)
     known = sum(1 for x in items if SPORTS[used[x["s"]]] is not SPORTS[UNKNOWN])

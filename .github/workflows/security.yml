@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   tests:
+    name: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {contents: read}
@@ -93,7 +94,9 @@ jobs:
     if: ${{ !github.event.repository.private }}      # GitHub offers it only for public repositories on this plan
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions: {contents: read, security-events: write}
+    permissions:
+      contents: read
+      security-events: write      # to file its findings under the Security tab
     strategy:
       matrix: {language: [javascript-typescript, python, actions]}
     steps:
