@@ -660,6 +660,7 @@ player = new Player($('mount'), {
   covered: () => !!snowing || !$('paused').hidden,
   end: advance,
   fail: onFail,
+  cut: () => { if (mode === 'tuned') notice('YouTube stopped sending that clip. On to the next one.'); },
   refused: (offset) => {
     live.refused = { offset, since: now() };
     nowPlaying();

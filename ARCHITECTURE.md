@@ -199,7 +199,7 @@ sequenceDiagram
       X-->>P: State: playing
       P->>P: catchUp()
       P-->>A: cover(null) after 5.2 s: remove satellite, restore sound
-    else No playback within 6 s
+    else No playback within 5 s
       P-->>A: refused(offset)
       A-->>V: Link to youtube.com at the current second
       P->>X: Load again from 0
@@ -229,7 +229,11 @@ draws its title over the first five seconds of playback, and the animation cover
 **YouTube start times.** The page passes the offset as `start`, the embedded player's equivalent of `t` in a
 youtube.com link. In tests on one network in December 2026, YouTube's server refused embedded players any video data
 past the first 60 seconds, for every variant of the embed address, while youtube.com played the same video from the
-same second. The cause is not known. The page therefore offers the youtube.com link when this happens.
+same second. A few loads out of about thirty were
+accepted, and those started within four seconds. The cause is not known. Reloading the player did not help in five tests.
+A clip that
+starts from 0 is cut off at the same point; the page asks once more and then moves to the next video.
+When joining partway, the page tries once, then plays the opening and offers the youtube.com link.
 
 **Captions.** The CC button controls YouTube only. Other embedded players do not let the page switch captions.
 

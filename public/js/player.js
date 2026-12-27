@@ -36,7 +36,7 @@ export const cannotMute = (item) => 'vat'.includes(item.p) && !isNative(item);
 export class Player {
   constructor(mount, on) {
     this.mount = mount;
-    this.on = on;                    // { start, end, fail, cover, covered, refused }
+    this.on = on;                    // { start, end, fail, cover, covered, refused, cut }
     this.captions = false;
     this.pip = false;
     this.volume = 0.7;
@@ -93,26 +93,27 @@ export class Player {
   }
 
   /** Plays an item from `offset` seconds; `live` keeps it in step with the schedule. A clip that has not started in 12 s counts as failed. */
-  load(item, offset, muted, live = null) {
+  load(item, offset, muted, live = null, run = { tries: 0, top: false }) {
     this.stop();
     const token = this.token;
-    this.fromTop = item.p === 'y' && offset >= 1 && Date.now() - (this.refusedAt || 0) < 5 * 60e3;
-    if (this.fromTop) { this.on.refused(offset); offset = 0; live = null; }
-    else if (item.p === 'y' && offset < 1 && this.item === item && Date.now() - (this.refusedAt || 0) < 1000) this.fromTop = true;
+    this.fromTop = run.top;
     const mine = (fn) => (...a) => { if (token === this.token) fn(...a); };
     this.item = item;
     this.muted = muted;
     this.live = live && { offset, asked: Date.now(), ...live };
     this.caught = false;
     const mark = this.live;
-    const fail = mine(() => {
-      // YouTube's server can refuse an embedded player anything past the first minute, although the same video
-      // and start time work on youtube.com. Play the opening, and let the page offer that link instead.
-      if (item.p === 'y' && (offset >= 1 || mark)) {
-        this.refusedAt = Date.now();
-        this.on.refused(mark ? mark.offset + (Date.now() - mark.asked) / 1000 : offset);
-        this.load(item, 0, this.muted);
-        return;
+    const fail = mine((error) => {
+      // YouTube's server refuses most loads of its embedded player anything past the first minute. A load it accepts
+      // starts within four seconds, and asking again rarely helps. So a clip that froze on the way gets one more try,
+      // and one that would not start partway plays its opening. The page offers youtube.com, which honours the time.
+      if (item.p === 'y' && !error && !run.top) {
+        const at = mark ? mark.offset + (Date.now() - mark.asked) / 1000 : Math.max(offset, this.position());
+        if (at >= 1 && at < item.d - 1) {
+          if (run.tries < 1 && (run.began || offset < 1)) { this.load(item, at, this.muted, mark && {}, { ...run, tries: run.tries + 1, began: true }); return; }
+          if (!run.began) { this.on.refused(at); this.load(item, 0, this.muted, null, { ...run, top: true }); return; }
+          this.on.cut();
+        }
       }
       this.stop();
       this.on.fail(item);
@@ -120,7 +121,7 @@ export class Player {
     this.giveUp = fail;
     const start = mine(() => { clearTimeout(this.watchdog); this.catchUp(); this.on.start(item); });
     const end = mine(() => this.on.end(item));
-    this.watchdog = setTimeout(fail, 'va'.includes(item.p) ? 25000 : item.p === 'y' && offset >= 1 ? 6000 : 12000);     // VK and archive.org are slow starters
+    this.watchdog = setTimeout(fail, 'va'.includes(item.p) ? 25000 : item.p === 'y' && offset >= 1 ? 5000 : 12000);     // VK and archive.org are slow starters
     const at = Math.floor(offset);
     this.at = at; this.since = Date.now();
     if (isNative(item)) this.native(item, at, start, end, fail);
@@ -185,7 +186,7 @@ export class Player {
             if (e.data === 1) start();
             if (e.data === 0) end();
           }),
-          onError: fail,
+          onError: (e) => fail(e.data !== 5),          // 5 is what a refused load ends in; the others mean removed or not embeddable
         },
       });
     })();
@@ -229,7 +230,7 @@ export class Player {
     const later = (ms, what) => { this.coverTimer = setTimeout(() => { if (token === this.token) this.on.cover(what); }, ms); };
     if (state === 1) { if (this.on.covered()) { this.on.cover('static'); this.rolling = Date.now(); later(VEIL, null); } }
     else if (state === 2) this.on.cover('pause');
-    else if (state === 3) { later(400, 'static'); this.stall = setTimeout(() => { if (token === this.token) this.giveUp(); }, this.live ? 9000 : 15000); }
+    else if (state === 3) { later(400, 'static'); this.stall = setTimeout(() => { if (token === this.token) this.giveUp(); }, 6000); }
   }
 
   /** Closed captions. Only YouTube's player lets a page switch them; it shows them if the video has any. */
