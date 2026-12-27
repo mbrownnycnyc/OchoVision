@@ -1,0 +1,170 @@
+# Native-language names, for searching Bilibili (zh), Niconico (ja) and VK (ru). "-" = none.
+# A result's title must contain the term. Sport names as in sports.txt.
+# sport | zh | ja | ru
+Tug of War | 拔河 | 綱引き大会 | перетягивание каната
+Sumo | 相扑 | 大相撲 | сумо
+Kabaddi | 卡巴迪 | カバディ | кабадди
+Sepak Takraw | 藤球 | セパタクロー | сепак такро
+Dragon Boat | 龙舟 | ドラゴンボート | лодки драконы
+Wushu | 武术套路 | 武術太極拳 | ушу
+Push Hands | 太极推手 | 推手 | туйшоу
+Robot Combat | 机器人格斗 | ロボット格闘 | битва роботов
+Robotics Contest | 机器人大赛 | ロボコン | робокон
+Robot Sumo | 机器人相扑 | ロボット相撲 | робосумо
+Rubiks Cube | 魔方比赛 | ルービックキューブ | кубик рубика
+Yo-Yo | 悠悠球 | ヨーヨー | йо-йо
+Spinning Tops | 陀螺比赛 | ベーゴマ | -
+Jump Rope | 花样跳绳 | ダブルダッチ | скиппинг
+Parkour | 跑酷比赛 | パルクール | паркур
+Office Chair Racing | 办公椅 | いす-1GP | гонки на офисных креслах
+Yukigassen | 打雪仗 | 雪合戦 | юкигассен
+Soapbox Racing | 肥皂盒赛车 | ソープボックス | red bull soapbox
+RC Racing | 遥控车比赛 | ミニ四駆 | -
+RC Air Combat | 航模空战 | ラジコン飛行機 | -
+Drone Racing | 穿越机比赛 | ドローンレース | дрон рейсинг
+Marble Racing | 弹珠比赛 | ビー玉レース | -
+Kendama and Pen Spinning | 转笔 | ペン回し | -
+Juggling | 杂耍 | ジャグリング | жонглирование
+Trampolining and Tumbling | 蹦床 | トランポリン | батут
+Forklift Contests | 叉车比赛 | フォークリフト競技 | вилочный погрузчик соревнования
+Excavator Games | 挖掘机比赛 | ショベルカー | экскаватор соревнования
+Cooking Contests | 拉面比赛 | 大食い選手権 | -
+Competitive Eating | 大胃王比赛 | フードファイト | -
+Robot Soccer | 机器人足球 | ロボカップ | футбол роботов
+Botaoshi | 棒倒し | 棒倒し | ботаоси
+Wood Planing | 刨木 | 削ろう会 | -
+Kite Fighting | 风筝比赛 | 凧合戦 | -
+Combine and Tractor Contests | 拖拉机比赛 | トラクター | бизон трек шоу
+Arm Wrestling | 掰手腕比赛 | アームレスリング | армрестлинг
+Slap Fighting | 扇耳光 | ビンタ | пощечины
+Wrestleball | - | - | регбол
+Bandy and Ringette | 班迪球 | バンディ | хоккей с мячом
+Kubb and Molkky | - | モルック | городки
+Buzkashi | 叼羊 | - | кок бору
+Horseback Wrestling | - | - | эр эниш
+Belt and Folk Wrestling | 蒙古摔跤 | - | борьба на поясах
+Mongolian Wrestling | 那达慕 | モンゴル相撲 | надом
+Stick Pulling | - | - | мас-рестлинг
+Buhurt | 全甲格斗 | アーマードバトル | исторический средневековый бой
+Motoball | - | - | мотобол
+Lawnmower Racing | 割草机比赛 | 芝刈り機レース | гонки на газонокосилках
+Underwater Hockey | 水下曲棍球 | 水中ホッケー | подводный хоккей
+Underwater Rugby | 水下橄榄球 | 水中ラグビー | подводное регби
+Broomball | - | ブルームボール | -
+Ice Stock | - | - | айсшток
+Sidecar and Speedway | - | オートレース | спидвей
+Arctic Games | - | - | северное многоборье
+Karts and Micro Cars | 卡丁车比赛 | - | картинг
+Cycle Ball | - | サイクルサッカー | велобол
+Blind Football | 盲人足球 | ブラインドサッカー | футбол слепых
+Orienteering | 定向越野 | オリエンテーリング | спортивное ориентирование
+Dance and Music Battles | 街舞比赛 | - | битбокс
+Obstacle Racing | - | SASUKE | гонка героев
+Tag | - | 鬼ごっこ | -
+Lumberjack Sports | 伐木比赛 | 丸太切り | лесорубы соревнования
+Chess Boxing | 国际象棋拳击 | チェスボクシング | шахбокс
+Footvolley and Teqball | 毽球比赛 | 蹴鞠 | футволей
+Archery Variants | 射箭比赛 | 弓道 | -
+Stick Fighting | 棍术对打 | 剣道 | -
+Fencing with Longswords | 兵击 | - | хема фехтование
+Rabbit Hopping | 兔子跳高 | うさんぽ | кролики прыжки
+Pillow Fighting | 枕头大战 | まくら投げ | бой подушками
+Pencak Silat | 班卡苏拉 | プンチャック・シラット | пенчак силат
+Lightsaber Dueling | 光剑 | ライトセーバー | бои на световых мечах
+Capoeira | 卡波耶拉 | カポエイラ | капоэйра
+Tricking | 特技武术 | トリッキング | трикинг
+Oil Wrestling | 油摔跤 | オイルレスリング | масляная борьба
+Finger Wrestling | - | 指相撲 | -
+Leg Wrestling | - | 足相撲 | -
+Marbles | 打弹珠 | ビー玉大会 | -
+Sim Racing | 模拟赛车 | シムレーシング | симрейсинг
+Speed Typing | 打字比赛 | タイピング大会 | скоростная печать
+Pinball | 弹珠台 | ピンボール大会 | -
+Mental Math | 珠心算 | そろばん | ментальная арифметика
+Carrom | 克朗棋 | カロム | карром
+Card Games | - | 競技かるた | -
+Rock Paper Scissors | 石头剪刀布 | じゃんけん大会 | камень ножницы бумага
+Puzzles | 拼图比赛 | ジグソーパズル大会 | -
+Lego Contests | 乐高比赛 | レゴ大会 | -
+Foosball | 桌上足球 | テーブルサッカー | настольный футбол
+Air Hockey | 桌上冰球 | エアホッケー | аэрохоккей
+Dominoes | 多米诺骨牌 | ドミノ倒し | домино
+Axe Throwing | 飞斧 | 斧投げ | метание топора
+Sheep Shearing | 剪羊毛 | 羊の毛刈り | стрижка овец
+Scything | - | 草刈り選手権 | косьба
+Truck and Bus Skills | 公交司机技能 | トラックドライバーコンテスト | -
+Skilled Trades | 技能大赛 | 技能五輪 | worldskills
+Knife Sharpening and Cutting | 刀工比赛 | 包丁研ぎ | -
+Firefighter Games | 消防比武 | 消防救助技術大会 | пожарно-прикладной спорт
+Rescue and Service Contests | 救援比武 | 救助技術大会 | -
+Bed and Toilet Racing | - | ベッドレース | -
+Shopping and Barrow Races | 独轮车比赛 | リヤカーレース | -
+Wife Carrying | 背媳妇比赛 | 奥様運び | бег с женами
+Coal and Load Carrying | 负重比赛 | 米俵 | -
+Stair and Tower Races | 登高比赛 | 階段レース | забег по лестнице
+Baby Races | 宝宝爬行比赛 | 赤ちゃんハイハイレース | забег ползунков
+Grandparent and Kids Races | 趣味运动会 | - | -
+Laser and Tag Games | 真人cs | サバゲー大会 | лазертаг
+Hide and Seek | 捉迷藏 | かくれんぼ大会 | прятки
+Musical Chairs | 抢椅子 | 椅子取りゲーム | -
+Demolition Derby | 撞车大赛 | デモリションダービー | гонки на выживание
+Truck Racing | 卡车比赛 | トラックレース | гонки грузовиков
+Lada and Low-Budget Offroad | 越野车比赛 | 軽トラレース | трофи рейд
+Drifting and Spinning | 漂移比赛 | ドリフト大会 | дрифт соревнования
+Tuk Tuk Racing | 三轮车比赛 | トゥクトゥク | -
+Auto Racing | 拉力赛 | - | автокросс
+Cliff Diving | 悬崖跳水 | 飛び込み大会 | клифф дайвинг
+Freediving | 自由潜水 | フリーダイビング | фридайвинг
+Canoe Polo | 皮划艇球 | カヌーポロ | кану поло
+Flugtag | - | 鳥人間コンテスト | -
+Cardboard and Raft Races | 竹筏比赛 | いかだレース | -
+Water Polo and Pool Games | 水球比赛 | 水球 | водное поло
+Boat and Submarine Racing | 赛艇比赛 | ペーロン | -
+Fishing Contests | 钓鱼比赛 | 釣り大会 | соревнования по рыбалке
+Skijoring | - | スキージョアリング | скиджоринг
+Ice Cross | - | アイスクロス | айс кросс
+Speed Skiing and Ski Oddities | 滑雪比赛 | スキー大会 | -
+Sled Sports | 雪橇比赛 | そり大会 | гонки на санях
+Ice Swimming and Floe Running | 冬泳比赛 | 寒中水泳 | зимнее плавание
+Ice Boats and Ice Craft | 冰上龙舟 | - | буер
+Hobby Horsing | 竹马比赛 | ホビーホース | хоббихорсинг
+Horseball and Pato | - | - | хорсбол
+Elephant and Camel Sports | 赛骆驼 | ラクダレース | гонки на верблюдах
+Yak and Ox Racing | 赛牦牛 | ばんえい競馬 | -
+Pig Racing | 小猪赛跑 | 豚レース | свиные бега
+Dachshund and Dog Races | 赛狗 | 犬レース | собачьи бега
+Dock Diving | - | ドッグダイビング | -
+Sheepdog Trials | 牧羊犬比赛 | 牧羊犬 | пастушья собака
+Snail Racing | 蜗牛赛跑 | カタツムリレース | улиточьи бега
+Bird Sports | 斗鸟 | 鷹狩り | -
+Bug and Critter Contests | 斗蛐蛐 | カブトムシ相撲 | тараканьи бега
+Powerchair and Wheelchair Sports | 轮椅篮球 | 車いすラグビー | регби на колясках
+Dodgeball | 躲避球 | ドッジボール | доджбол
+Bossaball and Volleyball Variants | 气排球 | ソフトバレー | -
+Bike Polo and Unicycle Sports | 独轮车 | 一輪車大会 | велополо
+Foot Golf and Golf Variants | 足球高尔夫 | フットゴルフ | футгольф
+Ultimate and Frisbee | 飞盘比赛 | アルティメット 大会 | алтимат фрисби
+Lacrosse and Stickball | 棍网球 | ラクロス | лакросс
+Handball Variants | 沙滩手球 | ビーチハンドボール | -
+Racket Oddities | 板羽球 | 羽根つき | -
+Floorball and Hockey Variants | 旱地冰球 | フロアボール | флорбол
+Quidditch | 魁地奇 | クィディッチ | квиддич
+Roller Derby | 轮滑阻拦 | ローラーゲーム | роллер дерби
+Lawn Bowls and Bocce | 地掷球 | ペタンク | петанк
+Bowling Variants | 保龄球比赛 | ボウリング大会 | -
+Cornhole and Tossing Games | 投壶 | 投扇興 | -
+Darts | 飞镖比赛 | ダーツ大会 | дартс турнир
+Stone Skimming | 打水漂 | 水切り | пускание блинчиков
+Strongman | 大力士比赛 | 力自慢 | силовой экстрим
+Wall and Speed Climbing | 攀岩比赛 | スピードクライミング | скалолазание скорость
+Slacklining | 走扁带 | スラックライン | слэклайн
+Wingsuit and Skydiving | 翼装飞行 | スカイダイビング | вингсьют
+BMX and Bike Tricks | 小轮车 | BMX大会 | -
+Skateboarding Oddities | 滑板比赛 | フリースタイルスケートボード | -
+Roller Sports | 轮滑比赛 | インラインスケート | фристайл слалом ролики
+Cup Stacking | 竞技叠杯 | スポーツスタッキング | -
+Whip Cracking | 甩鞭子 | - | фланкировка
+Marching Arts | 鼓号队 | マーチングコンテスト | -
+Lock Picking | 开锁比赛 | 鍵開け大会 | -
+Festival Contests | 抢花炮 | だんじり祭 | -
+Pro Wrestling Oddities | - | 路上プロレス | -

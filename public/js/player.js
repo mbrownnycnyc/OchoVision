@@ -1,0 +1,275 @@
+// One interface over every place a clip can live. All players report the same three things:
+// it started, it ended, it failed. Nothing is re-hosted; each clip streams from its source.
+
+let ytReady;
+function youtubeApi() {
+  ytReady ??= new Promise((ok, no) => {
+    window.onYouTubeIframeAPIReady = () => ok(window.YT);
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { ytReady = null; no(new Error('YouTube did not load')); };
+    document.head.append(s);
+  });
+  return ytReady;
+}
+
+const VEIL = 5200;                      // ms YouTube's own overlay takes to clear once a video is rolling
+
+const FRAMES = {
+  d: (id, at, muted) => `https://geo.dailymotion.com/player.html?video=${id}&startTime=${at}&mute=${muted}&autoplay=true`,
+  v: (id, at) => { const [o, i] = id.split('_'); return `https://vkvideo.ru/video_ext.php?oid=${o}&id=${i}&hd=2&autoplay=1&t=${at}s`; },
+  m: (id, at, muted) => `https://player.vimeo.com/video/${id}?autoplay=1&muted=${muted ? 1 : 0}#t=${at}s`,
+  s: (id, at, muted) => `https://streamable.com/e/${id}?autoplay=1&muted=${muted ? 1 : 0}`,
+  a: (id, at) => `https://archive.org/embed/${id}?autoplay=1&start=${at}`,
+  b: (id, at, muted) => `https://player.bilibili.com/player.html?bvid=${id}&autoplay=1&danmaku=0&muted=${muted ? 1 : 0}&t=${at}`,
+  n: (id, at) => `https://embed.nicovideo.jp/watch/${id}?jsapi=1&playerId=1&from=${at}`,
+  p: (id, at, muted) => { const [host, v] = id.split('/'); return `https://${host}/videos/embed/${v}?autoplay=1&muted=${muted ? 1 : 0}&start=${at}s&warningTitle=0`; },
+  t: (id, at) => `https://rutube.ru/play/embed/${id}?t=${at}`,
+};
+
+/** Clips we can play as plain video files, with full control. */
+export const isNative = (x) => 'rwi'.includes(x.p) || (x.p === 'a' && !!x.f);
+
+/** Players with no way to start silently, so they must not run in the guide's preview window. */
+export const cannotMute = (item) => 'vat'.includes(item.p) && !isNative(item);
+
+export class Player {
+  constructor(mount, on) {
+    this.mount = mount;
+    this.on = on;                    // { start, end, fail, cover }
+    this.volume = 0.7;
+    this.muted = true;
+    this.token = 0;
+  }
+
+  stop() {
+    this.token += 1;
+    clearTimeout(this.watchdog);
+    clearTimeout(this.endTimer);
+    this.hls?.destroy(); this.hls = null;
+    try { this.yt?.destroy(); } catch { /* already gone */ }
+    this.yt = null;
+    if (this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); this.video = null; }
+    if (this.onMessage) { window.removeEventListener('message', this.onMessage); this.onMessage = null; }
+    this.frame = null;
+    clearTimeout(this.wakeTimer); clearTimeout(this.coverTimer); clearTimeout(this.stall);
+    this.mount.classList.remove('handsoff', 'awake');
+    this.mount.replaceChildren();
+  }
+
+  /** Seconds into the clip. Plain embeds do not say, so for those it is worked out from the clock. */
+  position() {
+    if (this.video) return this.video.currentTime;
+    if (this.yt) return this.yt.getCurrentTime?.() || 0;
+    return this.at + (Date.now() - this.since) / 1000;
+  }
+
+  /** 0 to 1: how close this clip is to showing a picture. Measured where the player tells us, estimated where not. */
+  readiness() {
+    const v = this.video;
+    if (v) {
+      const n = v.buffered.length;
+      return n ? Math.min(1, 0.25 + 0.75 * (Math.max(0, v.buffered.end(n - 1) - v.currentTime) / 4)) : v.readyState ? 0.25 : 0.1;
+    }
+    const waited = (Date.now() - this.since) / 1000 || 0;
+    if (this.frame) return 0.9 * (1 - Math.exp(-waited / 3));
+    const s = this.yt?.getPlayerState?.();
+    if (s === 1) return 0.5 + 0.5 * Math.min(1, (Date.now() - (this.rolling || Date.now())) / VEIL);   // playing, veil still up
+    return s === 3 ? 0.45 : s === undefined ? 0.1 : 0.25;
+  }
+
+  /** Live TV does not wait for buffering: once a clip starts, jump to where the broadcast has got to. */
+  catchUp(again = false) {
+    if (!this.live || (this.caught && !again)) return;
+    this.caught = true;
+    // Buffering for the jump costs a few seconds itself, so look once more.
+    if (!again) { const t = this.token; setTimeout(() => { if (t === this.token) this.catchUp(true); }, 2500); }
+    if (again && (this.video?.paused || this.yt?.getPlayerState?.() === 2)) return;      // paused on purpose
+    const due = Math.min(this.live.offset + (Date.now() - this.live.asked) / 1000, this.item.d - 1);
+    if (Math.abs(this.position() - due) < 3) return;
+    if (this.video) this.video.currentTime = due; else if (this.yt) this.yt.seekTo(due, true);
+  }
+
+  /** Plays an item from `offset` seconds; `live` keeps it in step with the schedule. A clip that has not started in 12 s counts as failed. */
+  load(item, offset, muted, live = null) {
+    this.stop();
+    const token = this.token;
+    this.fromTop = item.p === 'y' && offset >= 1 && Date.now() - (this.refusedAt || 0) < 15 * 60e3;
+    if (this.fromTop) { offset = 0; live = null; }
+    else if (item.p === 'y' && offset < 1 && this.item === item && Date.now() - (this.refusedAt || 0) < 1000) this.fromTop = true;
+    const mine = (fn) => (...a) => { if (token === this.token) fn(...a); };
+    this.item = item;
+    this.muted = muted;
+    this.live = live && { offset, asked: Date.now(), ...live };
+    this.caught = false;
+    const mark = this.live;
+    const fail = mine(() => {
+      // Joining a YouTube video partway through can be refused; the opening usually still plays.
+      // YouTube does this to a whole address for a while, and then refuses seeks too, so do not keep asking.
+      if (item.p === 'y' && (offset >= 1 || mark)) {
+        this.refusedAt = Date.now();
+        this.load(item, 0, this.muted);
+        return;
+      }
+      this.stop();
+      this.on.fail(item);
+    });
+    this.giveUp = fail;
+    const start = mine(() => { clearTimeout(this.watchdog); this.catchUp(); this.on.start(item); });
+    const end = mine(() => this.on.end(item));
+    this.watchdog = setTimeout(fail, 'va'.includes(item.p) ? 25000 : item.p === 'y' && offset >= 1 ? 6000 : 12000);     // VK and archive.org are slow starters
+    const at = Math.floor(offset);
+    this.at = at; this.since = Date.now();
+    if (isNative(item)) this.native(item, at, start, end, fail);
+    else if (item.p === 'y') this.youtube(item, at, start, end, fail, mine);
+    else this.embed(item, at, start, end);
+  }
+
+  native(item, at, start, end, fail) {
+    const v = document.createElement('video');
+    v.playsInline = true; v.autoplay = true; v.muted = this.muted; v.volume = this.volume;
+    this.video = v;
+    this.mount.append(v);
+    v.addEventListener('playing', start);
+    v.addEventListener('ended', end);
+    const url = `https://v.redd.it/${item.v}/HLSPlaylist.m3u8`;
+    if (item.p !== 'r') {
+      v.addEventListener('error', fail);
+      v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
+      v.src = item.p === 'a' ? `https://archive.org/download/${encodeURIComponent(item.v)}/${encodeURIComponent(item.f)}` : item.p === 'i' ? `https://i.imgur.com/${item.v}.mp4` : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(item.v)}`;
+    } else if (window.Hls?.isSupported()) {
+      this.hls = new window.Hls({ startPosition: at, maxBufferLength: 20 });
+      this.hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) fail(); });
+      this.hls.loadSource(url);
+      this.hls.attachMedia(v);
+    } else {
+      v.addEventListener('error', fail);
+      v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
+      v.src = url;
+    }
+    const go = () => v.play().catch((e) => {
+      // Only a real autoplay refusal means "mute me". Attaching the stream also cancels a pending
+      // play(), which is harmless: the canplay handler below asks again.
+      if (e.name !== 'NotAllowedError' || v.muted) return;
+      v.muted = true;
+      v.play().catch(() => {});
+      const unmute = () => { if (this.video === v) v.muted = this.muted; };
+      window.addEventListener('pointerdown', unmute, { once: true });
+      window.addEventListener('keydown', unmute, { once: true });
+    });
+    v.addEventListener('canplay', () => { if (v.paused) go(); }, { once: true });
+    go();
+  }
+
+  async youtube(item, at, start, end, fail, mine) {
+    let YT;
+    try { YT = await youtubeApi(); } catch { fail(); return; }
+    mine(() => {
+      const div = document.createElement('div');
+      this.mount.append(div);
+      this.yt = new YT.Player(div, {
+        host: 'https://www.youtube-nocookie.com',
+        videoId: item.v,
+        playerVars: { autoplay: 1, controls: 0, fs: 0, disablekb: 1, start: at, rel: 0, playsinline: 1, iv_load_policy: 3, mute: this.muted ? 1 : 0, origin: location.origin },
+        events: {
+          onReady: mine((e) => { this.apply(); e.target.playVideo(); }),
+          onStateChange: mine((e) => {
+            // While it plays, the mouse passes over it, so YouTube's hover overlay stays away.
+            this.mount.classList.toggle('handsoff', e.data === 1 || e.data === 3);
+            this.curtain(e.data);
+            if (e.data === 1) start();
+            if (e.data === 0) end();
+          }),
+          onError: fail,
+        },
+      });
+    })();
+  }
+
+  embed(item, at, start, end) {
+    // These players do not report back reliably, so the clock decides when they are done.
+    const f = document.createElement('iframe');
+    f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.title = item.t;
+    f.sandbox = 'allow-scripts allow-same-origin allow-popups allow-presentation';   // no redirecting our page
+    f.src = FRAMES[item.p](item.v, at, this.muted);
+    if (item.p === 'n') this.niconico(f, start, end); else f.addEventListener('load', start, { once: true });
+    this.frame = f;
+    this.mount.append(f);
+    this.endTimer = setTimeout(end, (item.d - at + 8) * 1000);
+  }
+
+  niconico(f, start, end) {
+    // Niconico ignores autoplay in the address; its message API does play, and says when it ends.
+    const host = 'https://embed.nicovideo.jp';
+    const send = (eventName, data) => f.contentWindow?.postMessage({ eventName, playerId: '1', sourceConnectorType: 1, data }, host);
+    this.sendNico = send;
+    this.onMessage = (e) => {
+      if (e.origin !== host || e.source !== f.contentWindow) return;
+      if (e.data?.eventName === 'loadComplete') { send('mute', { mute: this.muted }); send('play'); }
+      if (e.data?.eventName !== 'playerStatusChange') return;
+      if (e.data.data?.playerStatus === 2) start();
+      if (e.data.data?.playerStatus === 4) end();
+    };
+    window.addEventListener('message', this.onMessage);
+  }
+
+  /** YouTube lays its title and logo over the picture while it loads, stalls or is paused, and for about
+   *  five seconds after. No setting stops that, so ask the TV to show static or a pause card meanwhile. */
+  curtain(state) {
+    if (this.blinking || this.mount.classList.contains('awake')) return;
+    clearTimeout(this.coverTimer); clearTimeout(this.stall);
+    const token = this.token;
+    const later = (ms, what) => { this.coverTimer = setTimeout(() => { if (token === this.token) this.on.cover(what); }, ms); };
+    if (state === 1) { if (this.on.covered()) { this.on.cover('static'); this.rolling = Date.now(); later(VEIL, null); } }
+    else if (state === 2) this.on.cover('pause');
+    else if (state === 3) { later(400, 'static'); this.stall = setTimeout(() => { if (token === this.token) this.giveUp(); }, this.live ? 9000 : 15000); }
+  }
+
+  paused() { return this.video ? this.video.paused && !this.video.ended : this.yt?.getPlayerState?.() === 2; }
+
+  /** Pause or carry on. False if this source's player takes no orders. */
+  toggle() {
+    const p = this.paused();
+    if (this.video) { if (p) { this.video.play(); this.on.cover(null); } else { this.video.pause(); this.on.cover('pause'); } return true; }
+    if (!this.yt?.pauseVideo) return false;
+    if (p) this.yt.playVideo(); else this.yt.pauseVideo();
+    return true;
+  }
+
+  /** Hands the mouse to YouTube's own player for a while: ads, captions, quality. */
+  wake(ms = 20000) {
+    clearTimeout(this.coverTimer); this.on.cover(null);
+    this.mount.classList.add('awake');
+    clearTimeout(this.wakeTimer);
+    this.wakeTimer = setTimeout(() => this.mount.classList.remove('awake'), ms);
+  }
+
+  /** Firefox pops out whatever is playing the instant its tab is hidden, so be paused for that instant. */
+  blink() {
+    const yt = this.yt;
+    if (!('mozHasAudio' in HTMLMediaElement.prototype || 'mozHasAudio' in HTMLVideoElement.prototype) || yt?.getPlayerState?.() !== 1) return;
+    this.blinking = true;
+    yt.pauseVideo();
+    setTimeout(() => { if (this.yt === yt) yt.playVideo(); setTimeout(() => { this.blinking = false; }, 500); }, 350);
+  }
+
+  setAudio(volume, muted) {
+    const was = this.muted;
+    this.volume = volume; this.muted = muted;
+    this.apply();
+    if (!this.frame || was === muted) return;
+    if (this.item.p === 'n') { this.sendNico?.('mute', { mute: muted }); return; }
+    // A plain embed takes its mute state from its address only, so reopen it at the same point.
+    this.frame.src = FRAMES[this.item.p](this.item.v, Math.floor(this.at + (Date.now() - this.since) / 1000), muted);
+  }
+
+  apply() {
+    if (this.video) { this.video.volume = this.volume; this.video.muted = this.muted; }
+    if (this.yt?.setVolume) {
+      this.yt.setVolume(this.volume * 100);
+      if (this.muted) this.yt.mute(); else this.yt.unMute();
+    }
+  }
+}

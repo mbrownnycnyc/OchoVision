@@ -1,0 +1,6 @@
+services:
+  the-ocho:
+    build: .
+    image: the-ocho
+    restart: unless-stopped
+    ports: ["${PORT:-8088}:80"]

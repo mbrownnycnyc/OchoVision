@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ocho</title>
+<meta name="description" content="A cable guide for the sports nobody else will broadcast, built from r/theocho.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tv.css">
+</head>
+<body>
+<main id="room">
+  <section id="tv" aria-label="Television">
+    <div id="screen" class="off" tabindex="0" aria-label="TV screen">
+      <div id="video"><div id="mount"></div></div>
+      <canvas id="static" width="240" height="180" aria-hidden="true"></canvas>
+
+      <div id="guide" hidden>
+        <header id="g-top">
+          <div id="g-info" aria-live="polite">
+            <div id="gi-when"></div>
+            <h1 id="gi-title"></h1>
+            <div id="gi-meta"></div>
+            <p id="gi-desc"></p>
+          </div>
+          <div id="g-preview" aria-hidden="true"><span id="g-pre-label"></span></div>
+        </header>
+        <div id="g-times" aria-hidden="true"></div>
+        <div id="g-window"><div id="g-rows" role="grid" aria-label="Programme guide"></div></div>
+        <footer id="g-foot"></footer>
+      </div>
+
+      <div id="osd" hidden>
+        <div id="osd-ch"></div>
+        <div id="osd-main"><div id="osd-title"></div><div id="osd-sub"></div><div id="osd-bar"><i></i></div></div>
+        <div id="osd-side"><span id="osd-rate"></span><span id="osd-time"></span></div>
+        <div id="osd-links"></div>
+      </div>
+      <button id="paused" type="button" hidden>PAUSE &#10074;&#10074;<small>Click or press Space to carry on</small></button>
+      <div id="bignum" hidden></div>
+      <div id="volume" hidden></div>
+      <div id="notice" hidden role="status"></div>
+
+      <div id="panel" hidden role="dialog" aria-modal="false"></div>
+
+      <div id="standby">
+        <div class="logo"><b>8</b><span>THE OCHO</span></div>
+        <button id="big-power" type="button">Turn on the TV</button>
+        <p id="invite"></p>
+        <p>Sound on: there is elevator music.</p>
+      </div>
+      <button id="shrink" type="button">Exit full screen</button>
+      <div id="glass" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="now" aria-label="Now playing" hidden>
+    <a id="ticker" href="#"><span id="tape"><i></i><i aria-hidden="true"></i></span></a>
+    <span id="now-links"></span>
+    <button id="now-full" type="button">Full screen</button>
+  </section>
+
+  <section id="box" aria-label="Cable box">
+    <div id="brand">OCHOVISION <small>CABLE CONVERTER</small></div>
+    <div id="led" aria-live="off"><span id="led-ghost">8:88</span><span id="led-text">--</span></div>
+    <div id="keys">
+      <button data-key="power" class="red" type="button">Power</button>
+      <button data-key="guide" type="button">Guide</button>
+      <button data-key="demand" type="button">Search</button>
+      <button data-key="menu" type="button">Menu</button>
+      <button data-key="info" type="button">Info</button>
+      <span class="pair"><button data-key="chdown" type="button" aria-label="Channel down">CH&minus;</button><button data-key="chup" type="button" aria-label="Channel up">CH+</button></span>
+      <span class="pair"><button data-key="voldown" type="button" aria-label="Volume down">VOL&minus;</button><button data-key="volup" type="button" aria-label="Volume up">VOL+</button></span>
+      <button data-key="mute" type="button">Mute</button>
+      <button data-key="skip" type="button">Skip</button>
+    </div>
+    <div id="lamps" aria-hidden="true"><i id="lamp-lock" title="Parental lock"></i><i id="lamp-on" title="Power"></i></div>
+  </section>
+</main>
+<noscript>The Ocho needs JavaScript to draw its guide.</noscript>
+<script src="vendor/hls.light.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

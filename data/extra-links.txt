@@ -1,0 +1,3 @@
+# Add videos by hand: one link per line, from any supported site (VK, YouTube, Vimeo, Dailymotion, ...).
+# An optional title after the link is used to work out the sport, e.g.
+# https://vkvideo.ru/video-123_456 Bandy world championship final

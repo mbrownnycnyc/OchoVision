@@ -1,0 +1,53 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.token
+.vault-token
+.netrc
+.npmrc
+.pypirc
+secrets/
+credentials*.json
+client_secret*.json
+cookies*.txt
+.dev.vars
+
+# Downloaded data and logs (rebuilt by the pipeline)
+data/raw/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node and Cloudflare
+node_modules/
+.npm/
+.wrangler/
+dist/
+
+# Playwright, editors, system
+test-results/
+playwright-report/
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+tmp/

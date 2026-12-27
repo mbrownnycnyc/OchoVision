@@ -1,0 +1,395 @@
+# Curated sports lexicon. First match wins, so specific entries come before general ones.
+# name | category | base rating (0 TV-G, 1 TV-PG, 2 TV-14, 3 TV-MA) | regex on the normalised title, anchored at a word start | search query (optional, "-" = never search)
+# Normalised means lower case, ASCII, punctuation turned into single spaces, apostrophes dropped.
+
+# --- adult or rough first, so nothing milder claims them ---
+Topless Combat | combat | 3 | topless | -
+Booty Slapping | goof | 3 | (booty|butt|ass) slap | -
+Twerking | goof | 3 | twerk | -
+Adult Novelty Racing | goof | 3 | vibrator|personal massager|dildo|sex (game|toy)|pup play|strip(per|tease)|nude|naked|wet t ?shirt|bhutan.*(dick|arrow) | -
+Oil Check Wrestling | combat | 3 | oil check | -
+Sperm Racing | goof | 2 | sperms? rac | sperm racing event
+Cockfighting | animal | 3 | cock ?fight|rooster fight | -
+Animal Fighting | animal | 3 | (dog|moose|ram|bull|camel|sheep|insect|beetle|cricket) (fight|wrestling)|bull ?fight|moose fighting | -
+Bull Dodging | animal | 2 | bull (dodg|leap|jump|run)|jallikattu|recortador|running of the bulls|bandido|abrivado|toro embolado|bull poker|tandem bull|bull run|mexican poker | jallikattu bull taming sport
+Slap Fighting | combat | 2 | slap ?(fight|kabaddi|contest|compet|champ|box)|power ?slap|slappity|blind slap|slapping\b | slap fighting championship
+Run It Straight | combat | 2 | run ?it ?straight|run ?nation | run it straight championship
+Belly Bucking | combat | 1 | belly (buck|bump) | belly bucking championship
+Bare Knuckle Boxing | combat | 2 | bare ?knuckle|lethwei|gypsy box | lethwei bare knuckle boxing full fight
+Ice Fighting | combat | 2 | ice wars|hockey fight|fight(ing)? on ice | ice wars hockey fighting
+Car Jitsu | combat | 2 | car ?jitsu|(jiu jitsu|bjj|wrestl|mma|fight)\w* .*(in|inside|on) (a |the )?(moving )?(car|tesla|vehicle)\b | car jitsu championship
+Suit Jitsu | combat | 2 | suit ?jitsu | suit jitsu match
+Tree Jitsu | combat | 1 | tree ?jitsu | -
+Combat Crokinole | combat | 1 | crokinole jiu | -
+Chess Boxing | combat | 2 | chess ?box | chessboxing match
+Armored MMA | medieval | 2 | armou?red (mma|combat)|medieval (mma|cage)|\bammo?a\b|knight fight | armored mma fight
+Buhurt | medieval | 2 | buhurt|bohurt|battle of (the )?nations|hmb\b|medieval (combat|fight|battle)|full contact medieval|armou?red (fight|battle|duel) | buhurt armored combat tournament
+Phone Booth Fighting | combat | 2 | (phone ?booth|porta ?potty|bathroom|elevator|toilet|telephone booth) (box|brawl|fight|mma|battle) | phone booth fighting match
+Thermopylae Combat | combat | 2 | thermopylae | thermopylae combat team kickboxing
+Team MMA | combat | 2 | \d+ ?(v|vs|on) ?\d+ .*(mma|fight|box)|team (mma|box|fight)|(mma|fight).* \d+ ?(v|vs|on) ?\d+|street ?fight | team mma 5 vs 5 fight
+Glass Fight | goof | 1 | glass fight|fighting glass|glass object | glass fight competition
+Pillow Fighting | combat | 1 | pillow ?fight | pillow fight championship
+Calcio Storico | combat | 2 | calcio stor|florentine football|calcio fiorentino|historic football|storico | calcio storico fiorentino full match
+Shrovetide Football | folk | 1 | atherstone|shrovetide|kirkwall|ba game|haxey hood|cnapan|medieval football|mob football | shrovetide football
+Dambe | combat | 2 | \bdambe\b | dambe boxing nigeria
+Etu Boxing | combat | 2 | \betu\b | etu traditional boxing flores
+Square Hang | combat | 1 | square hang|hang ?kick|monkey kick|hanging from (metal )?bars|kicking eachother | square hang fight
+Karate Combat | combat | 2 | karate combat | karate combat full fight
+Pencak Silat | combat | 1 | silat | pencak silat championship artistic
+Lightsaber Dueling | medieval | 1 | light ?sab(er|re)|ludosport|droideka | lightsaber combat tournament
+Knife Flipping | skill | 1 | balisong|butterfly knife|blade show | balisong championship
+Knife Fighting | medieval | 2 | knife (fight|duel)|bayonet|knife combat | bayonet fencing tournament
+Fencing with Longswords | medieval | 1 | longsword|longswoard|\bhema\b|sword ?fight|swordsman|historical fencing|broadsword|rapier|sabre | hema longsword tournament final
+Balloon Fencing | goof | 1 | balloon (fenc|sword|gun|fight|war) | balloon fencing game
+Jugger | medieval | 0 | \bjugger\b | jugger tournament match
+Water Jousting | water | 0 | (water|paddle|boat|canoe|sup|gondola).{0,10}joust|joutes?\b|schifferstech|fischerstech | joutes nautiques sete
+Mounted Combat | medieval | 1 | joust(?!.*(water|paddle|boat|canoe))|horseback (archery|combat)|mounted (archery|combat|games)|tent peg|mounted musical | full contact jousting tournament
+Pasola | medieval | 2 | \bpasola\b | pasola sumba festival
+Stick Fighting | combat | 2 | stick ?fight|kendo\b|eskrima|dog brothers|quarterstaff|thang ?ta|kali tournament|canne de combat|nguni | canne de combat championship
+Capoeira | combat | 0 | capoeira | capoeira competition
+Tricking | air | 0 | \btricking\b | tricking battle red bull throwdown
+
+# --- wrestling and pulling ---
+Mud and Gravy Wrestling | goof | 1 | gravy wrest|mud wrest|jello wrest|pudding wrest | world gravy wrestling championships
+Oil Wrestling | combat | 1 | oil(ed|y)? wrest|yagl. gur|kirkpinar|yagli gures | kirkpinar oil wrestling
+Sumo | combat | 1 | \bsumo\b(?!.*(robot|bot)) | sumo tournament highlights
+Robot Sumo | robot | 0 | (robot|bot)s? sumo|sumo (robot|bot) | robot sumo
+Schwingen | combat | 1 | schwing|swiss wrest | schwingen swiss wrestling final
+Mongolian Wrestling | combat | 1 | naadam|bokh | naadam mongolian wrestling
+Thumb Wrestling | skill | 0 | thumb ?(wrest|war) | thumb wrestling championship
+Toe Wrestling | goof | 0 | toe wrest | world toe wrestling championship
+Finger Wrestling | strength | 0 | finger ?(wrest|pull)|fingerhakeln | fingerhakeln finger wrestling championship
+Leg Wrestling | strength | 0 | leg wrest | leg wrestling
+Arm Wrestling | strength | 0 | arm ?wrest|devon larratt|larratt | arm wrestling championship
+Tire Wrestling | combat | 1 | tire wrest|tyre wrest | tire wrestling
+Horseback Wrestling | animal | 1 | horseback wrest|er enish|oodarysh | horseback wrestling world nomad games
+Belt and Folk Wrestling | combat | 1 | s ?istrumpa|kene\b|mukna|kushti|pehlwani|glima|gouren|laamb|senegal|cornish wrest|cumberland|backhold|belt wrest|ssireum|traditional wrest|pahlwan|khong ?kangjei|\bwrestling \(|shuai jiao | traditional folk wrestling championship
+Kho Kho | folk | 0 | kho ?kho | kho kho world cup final
+Kabaddi | folk | 1 | kab?badd?i|patna pirates|haryana steelers | kabaddi world cup final
+Push Hands | combat | 0 | tui ?shou|push(ing)? hands|tai chi | tui shou push hands competition
+Wushu | combat | 1 | wushu|sanda\b|kung ?fu|tenaga dalam|chi fighting|shaolin | wushu taolu championship
+Ear and Nose Pulling | goof | 1 | (ear|nose) ?pull | ear pulling competition world eskimo indian olympics
+Arctic Games | folk | 0 | arctic winter|knuckle hop|eskimo|inuit|seal hop|high kick|airplane 20|alaskan high | arctic winter games knuckle hop
+Stick Pulling | strength | 0 | stick pull|mas ?wrestl|tutum|ergiir | mas-wrestling championship
+Tug of War | strength | 0 | tug ?(o|of) ?war|rope pull | tug of war world championship
+Human vs Machine Pulling | strength | 0 | muscles against diesel|svaly|pull(s|ing)? (a )?(plane|truck|zamboni|train|bus) | truck pull strongman
+Shin Kicking | combat | 1 | shin ?kick | shin kicking world championship cotswold olimpick
+Wrestleball | combat | 1 | wrestle ?ball|(russian|wrestling) basketball|basketball .*wrestl|basket ?brawl|regball|rugby ?basket|merged basketball and rugby | regball russian wrestling basketball
+Soccer Boxing | combat | 1 | (soccer|football|foot ?ball|brave ?ball).{0,14}box|box\w* .{0,8}(soccer|football)|braveball | soccer boxing match
+Trampoline Dodgeball | ball | 0 | trampoline dodge | trampoline dodgeball
+Air Boxing | combat | 1 | air ?boxing | air boxing competition
+Bed Making | trade | 0 | bed ?mak|housekeep|duvet | bed making competition housekeeping olympics
+Medieval Siege | medieval | 0 | trebuchet|catapult | trebuchet competition
+Pumpkin Chunkin | trade | 0 | pumpkin (chunk|chuck|launch|throw)|punkin | punkin chunkin world championship
+Pumpkin Regatta | water | 0 | pumpkin (regatta|boat|race|kayak|paddl) | giant pumpkin regatta
+Giant Pumpkins | food | 0 | pumpkin | giant pumpkin weigh-off
+
+# --- robots, RC, tech ---
+Angleball | ball | 0 | angle ?ball | angleball game
+Tank Biathlon | motor | 1 | tank (biathlon|race|driv|olymp)|tanks? biathlon | tank biathlon final
+STOL Flying | air | 0 | stol\b|bush plane|short (take ?off|landing) | stol competition valdez
+Biathlon Oddities | winter | 0 | biathlon | summer biathlon world championship
+Trowel Throwing | trade | 0 | trowel | world championship trowel bricklayer 500
+Vape Tricks | goof | 2 | vap(e|ing)|smoke rings? | -
+Trash Can Sports | goof | 0 | trash ?can|garbage can|dumpster | trash can basketball trick shot contest
+Potato Sports | food | 0 | potato | potato peeling championship
+Cotton Picking and Harvest | trade | 0 | cotton pick|hay bal|corn husk|harvest (game|compet) | corn husking championship
+Robot Combat | robot | 0 | (battle|combat|fighting) ?(ro)?bots?\b|robo(t|ts|tic)? ?(fight|combat|war|box|kick|wrest|martial|league|mma)|humanoid robot|box(ing)? a robot|horribot|robotic martial|real steel | battlebots robot combat full fight
+Robot Soccer | robot | 0 | robo(t|cup)?s? ?(soccer|football|cup)|robocup | robocup robot soccer final
+Robotics Contest | robot | 0 | robocon|first robot|\bfrc\b|robotics|line follow|micro ?mouse|robot (danc|race|champion|ball|compet)|robots? | robocon final match
+Drone Racing | robot | 0 | drone | drone racing championship
+Tethered RC Racing | robot | 0 | tether(ed)? (car|rc|plane)|line control|control line|speed ?line | tether car racing record
+RC Air Combat | robot | 0 | (rc|remote control|model) .*(plane|air|heli|skydiv|jet)|model plane|indoor rc air | rc air combat competition
+RC Battleships | robot | 0 | rc (battle ?ship|boat|boar|ship)|model (warship|boat|battleship) | rc warship combat
+RC Football | robot | 0 | (rc|remote control).*(soccer|football|rocket league)|(irl|real life|mini|electric mini) rocket league|cars playing football|rc mini football | rc car soccer rocket league real life
+RC Racing | robot | 0 | \brc\b|remote control|radio control|slot car|die ?cast|\bx ?stock class|tamiya|mini ?4wd|hot ?wheels | rc car racing world championship
+Marble Racing | robot | 0 | marbles? (rac|run|train|league|olymp|sport|f1)|marbula|marblelymp|le marble|jelle|prediction marble | marbula one race
+Marbles | skill | 0 | \bmarbles?\b | british and world marbles championship
+Sim Racing | games | 0 | sim ?rac | motogp simulator racing championship
+Excel Esports | games | 0 | \bexcel\b|spreadsheet | microsoft excel world championship final
+CAD Speedmodeling | games | 0 | \bcad\b|speed ?model | cad speedmodeling tournament
+Speed Typing | games | 0 | typing|keyboardist|typewrit|mouse click|clicking record | speed typing championship
+GeoGuessr | games | 0 | geo ?guess | geoguessr world cup final
+Tetris | games | 0 | tetris | classic tetris world championship final
+Pinball | games | 0 | pinball | pinball championship final
+Virtual Reality Sports | games | 0 | \bhado\b|hadouken|virtual (taekwondo|reality)|\bvr\b|augmented reality|echo arena | hado world cup
+Esports | games | 1 | esports?\b|e sports\b|video ?game|speed ?run(?!.*(cube|cig))|call of duty|\bmw2\b|counter ?strike|farming simulator|nintendo|minecraft|mario kart|street fighter|rocket league | farming simulator league
+
+# --- cube, tabletop, mind ---
+Rubiks Cube | games | 0 | rubik|speed ?cub|cubing|cube (solv|world) | rubiks cube world championship final
+Diving Chess | games | 0 | (diving|underwater) chess|chess .*(underwater|pool) | diving chess world championship
+Chess | games | 0 | chess|checkers|draughts | speed chess championship
+Mental Math | games | 0 | integration bee|mental (math|calc)|math|abacus|memory (champ|sport|league)|spelling bee|human calculator | mit integration bee finals
+Crokicurl | winter | 0 | crokicurl | crokicurl
+Crokinole | games | 0 | crokinole | world crokinole championship final
+Carrom | games | 0 | carrom | carrom world championship final
+Card Games | games | 0 | euchre|\bbridge\b(?!.*cross)|cribbage|card ?(throw|stack|game)|\buno\b|poker(?!.*bull)|skat\b|mahjong|magic the gathering | card throwing competition
+Rock Paper Scissors | games | 0 | (rock|roshambo|cock|mudpool).*(paper|scissor)|roshambo|\brps\b | rock paper scissors championship
+Tic Tac Toe | games | 0 | tic ?tac|noughts | tic tac toe relay
+Simon Says | games | 0 | simon says | competitive simon says
+Tiddlywinks | games | 0 | tiddly | tiddlywinks world championship
+Jenga | games | 0 | jenga|mousetrap | giant jenga championship
+Puzzles | games | 0 | jigsaw|puzzle|crossword|maze|scrabble|spot the difference | world jigsaw puzzle championship
+Lego Contests | games | 0 | \blegos?\b | lego speed building competition
+Subbuteo | games | 0 | subbuteo|table football|button football|futebol de mesa | subbuteo world cup
+Human Foosball | goof | 0 | (human|giant|life ?size) (foosball|fossball|table|football)|riesenwuzzler | human foosball
+Foosball | games | 0 | foosball|foos\b|kicker|table ?soccer|babyfoot | foosball world championship final
+Air Hockey | games | 0 | air hockey | air hockey championship
+Table Hockey | games | 0 | table ?(top )?hockey|bubble hockey | table hockey world championship
+Tabletop Baseball | games | 0 | table(top)? baseball|cannonball | -
+Dominoes | games | 0 | domino(es)?\b(?!s? vs) | domino toppling record
+Board and Parlour Games | games | 0 | board ?game|parlou?r game|\bnims?\b | board game championship
+
+# --- food and drink ---
+Beer Mile | food | 2 | beer mile|cigs?\b.*(cube|beer)|(cube|beer).*\bcigs? | beer mile world classic
+Beer Sports | food | 2 | \bbeers?\b|\bkeg|flunky ?ball|beerio|quaff|drinking (game|contest|compet)|alcohol|chug|flip cup|\bpong\b(?<!ping pong)|stein|tequila|vodka|\bwine\b|\bdrunk|bartend|cocktail | beer stein holding championship
+Barrel Rolling | food | 0 | barrel (roll|race)|botti\b | bravio delle botti barrel race
+Cheese Rolling | race | 1 | cheese ?(roll|chas|race|hill|down)|rolling cheese|cooper s? ?hill|gloucester | coopers hill cheese rolling
+Cheese Throwing | folk | 0 | (cheese (throw|toss)|ruzzola|wheels? made of cheese|formaggio|caci\b) | ruzzola cheese throwing
+Competitive Eating | food | 1 | eating (contest|champ|compet|record)|competitive eat|(hot ?dogs?|glizz(y|ies)|pie|pizza|burger|egg|wing|pepper|porridge|chili|chilli|nettle|watermelon|oyster|corn).{0,20}(eat|gobbl|contest)|eating world|speed eat|joey chestnut|kobayashi|nathan s | competitive eating championship
+Pizza Acrobatics | food | 0 | pizza | world pizza acrobatics championship
+Food Fights | food | 0 | food ?fight|orange (fight|battle)|tomatina|ivrea|tomato (fight|battle|throw)|flour (fight|war|battle)|cream pie|custard pie|pie (fight|throw)|water ?melon (fest|ski) | battle of the oranges ivrea
+Egg Throwing | food | 0 | egg ?(throw|toss|catch|roulette|roll|pass|jarp|tapp)|tossers|spoon hole | world egg throwing championship
+Pancake Racing | food | 0 | pancake|flapjack | pancake race olney
+Sausage and Wiener Races | race | 0 | wiener|weiner(?! dog)|sausage race|meatball|food race|pickle rac|electric pickle|formula feast|bacon | wienermobile race wienie 500
+Seed Spitting | goof | 0 | (seed|pit|stone|dung|pip|cricket|kudu).{0,8} spit|spitting | cherry pit spitting championship
+Oyster and Shellfish | food | 0 | oyster|shuck|shrimp|crayfish peel|crab (pick|race)|clam | oyster shucking championship
+Cooking Contests | food | 0 | cook(ing|off)?\b|bak(e|ing)\b|barista|coffee|latte|sushi|butcher|\bbbq\b|barbecue|noodle|chef|poutine|flan\b|pretzel|sandwich|dough|bread(?!basket)|kitchen|cucumber|\bcake|wok\b(?!.*(sled|rac))|gravy|spurtle|cheeseburger|popcorn|ice ?cream | butcher world championship cutting
+
+# --- trades and work ---
+Forklift Contests | trade | 0 | fork ?lift|stapler ?cup | staplercup forklift world championship
+Excavator Games | trade | 0 | excavat|digger|backhoe|loader|bulldoz|crane\b|heavy equipment|tractor olymp | excavator operator competition
+Lumberjack Sports | trade | 0 | lumber ?jack|timber ?sport|wood ?chop|log(ging|ger)? ?(game|sport|show|roll|chop)|hot ?saw|stihl|chain ?saw|axe ?men|tree fell|pole climb|birling|\bloggers?\b|wood ?cut|speed ?carv | stihl timbersports world championship
+Axe Throwing | trade | 1 | axe ?throw|hatchet|knife throw|tomahawk | world axe throwing championship final
+Sheep Shearing | trade | 0 | shear | golden shears sheep shearing final
+Scything | trade | 0 | scyth|grass cut|mowing | scything competition
+Hedge and Orchard Contests | trade | 0 | hedge ?lay|prun(e|ing)|dry ?stone|thatch|plou?gh|farm(er)? (game|olymp)|tree plant | world ploughing championship
+Tram Driving | trade | 0 | \btrams?\b|streetcar | tram driver european championship
+Truck and Bus Skills | trade | 0 | (truck|semi|bus|lorry|trailer) (rodeo|roadeo|reverse|skill|park|compet|driving champ)|reverse semi|parallel park|parking (spot|champ|compet|contest)|backing | truck driving championship skills
+Boat Docking | water | 0 | boat dock|dock(ed|ing) (this|the|a|your)? ?boat|docking comp | boat docking competition
+Window Cleaning | trade | 0 | window (clean|wash|tint)|tinter | fastest window cleaner competition
+Shopping Cart Return | trade | 0 | shopping (cart|trolley)|trolley (push|collect|grand) | shopping cart return championship
+Bottle Recycling | trade | 0 | recycl|spogomi|litter|trash (pick|collect)|garbage | spogomi world cup
+Fuel Pump Contest | goof | 0 | (fuel|gas|petrol).{0,6}pump|pump price|perfect pump|precision pump|pumping champ | german fuel pump championship
+Flatpack Assembly | trade | 0 | flat ?pack|ikea|furniture | flatpack world championships
+Server Throwing | trade | 0 | server throw|throw.*server | world server throwing championship
+Phone Throwing | goof | 0 | (phone|mobile|laptop|keyboard) (throw|toss|repair) | mobile phone throwing world championship
+Skilled Trades | trade | 0 | plumb|trades? champ|electrician|weld|bricklay|brick(ie| lay)|carpent|roofer|tiling|pip(e|ing) champ|lineman|linemen|dryw?all|paint(ing)? (contest|compet)|nail (driv|hammer)|(competitive |speed )?hammering|lathe|carving|barber|hair ?(cut|dress)|sewing|knit|shoe ?shin|car ?wash|taxid|ironing champ|precision cutting|fenc(e|ing) build|sort(ing)? mail|office olymp|cash count|money count|bank teller|stenograph|glass ?blow | skilled trades championship final
+Wood Planing | trade | 0 | wood(en)? plan(e|ing)|kezurou|thinnest (plane|shaving) | kezuroukai japanese planing competition
+Knife Sharpening and Cutting | trade | 1 | cutting compet|blade ?sport|sharpest|knife (test|cut|compet)|tameshigiri|slicing the paper|bladesport | bladesports cutting competition
+Massage Championship | trade | 1 | massage | world massage championship
+Grave Digging | trade | 1 | grave ?dig | grave digging championship
+Tire Changing | trade | 0 | pit ?(stop|crew)|(tire|tyre|wheel) chang | pit crew challenge
+Firefighter Games | trade | 0 | fire ?(fight|men|man|dep|hose|engine|brigade|muster)|\bfd\b|bucket brigade|muster|fire sport | firefighter combat challenge world championship
+Rescue and Service Contests | trade | 1 | rescue compet|aerial rescue|swat|police|military|soldier|army|gun run|mortar|marching|drill team|rifle (drill|spin)|honou?r guard|field gun|sniper|biathlon(?=.*military) | royal navy field gun competition
+
+# --- extra-odd racing ---
+Office Chair Racing | race | 0 | office ?(chair|race)|isu 1|chair (rac|grand|gp)|swivel | office chair grand prix japan
+Bed and Toilet Racing | race | 0 | (bed|toilet|bathtub|tub|coffin|couch|sofa|mattress|outhouse|bar ?stool|table|desk|suitcase|luggage|trash ?can|wheelie bin|keg|casket|podcast studio|pumpkin).{0,3}(rac|sled|derby|grand|freestyl)|mulltonnen|wheelie bin|bin rac | coffin race
+Shopping and Barrow Races | race | 0 | wheel ?barrow|hand ?cart|dustm[ae]n|cart rac|carrilana|carretill|tracasset|corsa dei ceri|\bceri\b|carton rapid|pram race | zagreb dustmen cart race
+Soapbox Racing | race | 0 | soap ?box|gravity (rac|kart|car)|down ?hill kart|cmu buggy|buggy (comp|race ?day|racing)|sweepstakes|billy ?cart|go ?cart down|formula sae | red bull soapbox race best runs
+Barbie Jeep Racing | race | 1 | barbie|power ?wheels|big ?wheel(s)? (rac|down)|toy car|kids? jeep | barbie jeep racing downhill
+Wok Racing | winter | 0 | wok\b | wok wm wok racing
+Wife Carrying | race | 0 | wife ?carr|carry(ing)? (his|your|their|the) wife|eukonkanto | wife carrying world championship
+Coal and Load Carrying | race | 0 | coal (carry|carri|race)|sack race|bag (race|carry)|(all you can|farmers?) carry|bag rac|woolsack|flour bag|cement | world coal carrying championships
+Stair and Tower Races | race | 0 | stair ?(climb|race|run|clim)|tower run|red bull 400|escalator|vertical run|slippery stairs|stairs? (slid|train)|side stairs | red bull 400 final
+Slip and Slide Sports | goof | 0 | slip ?(n|and)? ?slid|soap(y)? (hockey|football|soccer|race)|soap hockey|foam pit|bubble soccer|bubble ?(ball|football)|zorb | soap hockey
+High Heel and Costume Races | race | 0 | high ?heel|stiletto|costume race|mascot|t ?rex|dinosaur|santa (run|race)|gorilla run|waiter|waitress|bride race|superhero|elvis | t-rex dinosaur race
+Baby Races | race | 0 | bab(y|ies) (rac|crawl)|crawl rac|babies (rac|compet) | baby crawling race
+Grandparent and Kids Races | race | 0 | grandpa|kids push|balance bike|strider|kindie|sports day|egg and spoon|three legged | strider balance bike world cup
+Backwards and Odd Running | race | 0 | backwards? (run|race|mile|100)|reverse (run|swim)|on all fours|all fours|retro ?run|jog(gling)|barefoot on lego|fastest 100|silly walk|walking compet|synchroni[sz]ed walk|race ?walk|nordic walk|speed ?walk | backward running championship
+Tube and City Racing | race | 0 | race the (tube|train|metro)|racing the london tube|public transport rac|urban race|lap the gap|streetrun|beer run|taco bell|40oz|altima|running of the | race the tube
+Obstacle Racing | race | 0 | obstacle|ninja|spartan|tough mudder|mud (run|race|pit)|wipeout|takeshi|floor is lava|kasso|sasuke|squid game|total blackout|capture the flag|jerun|lava\b | ninja warrior course fastest
+Tag | race | 0 | \b(chase|chasetag|tag|human pac ?man)\b(?!.*(price|name|team|laser)) | world chase tag final
+Laser and Tag Games | games | 0 | laser ?tag|nerf|paint ?ball|air ?soft|gel ?ball|archery tag|taz(er|e) ball|ultimate tak ball | paintball world cup final
+Hide and Seek | race | 0 | hide and (seek|go)|hide ?n ?seek|ghillie | hide and seek world championship
+Musical Chairs | goof | 0 | musical chair | musical chairs championship
+Orienteering | race | 0 | orienteer|foot ?bike|kick ?bike|geocach | orienteering world championship sprint
+Fell and Trail Races | race | 0 | fell run|man (v|vs|versus) horse|marathon des|barkley|bog (snork|run)|caber mile|swimrun|ultra ?marathon|backyard ultra|\b50k\b|24h|24 hour | man versus horse race
+Bog Snorkelling | water | 0 | snorkel | world bog snorkelling championships
+
+# --- motors ---
+Lawnmower Racing | motor | 0 | (lawn|grass|riding) ?mower|mower rac | lawn mower racing championship
+Combine and Tractor Contests | motor | 0 | combine|tractor|harvester|rice tractor | tractor pulling
+Demolition Derby | motor | 1 | demo(lition)? ?(derby|drag|der)|destruction derby|banger|figure ?(8|eight)|boat tow|trailer rac|racing with trailer|crash derby|wheel to wheel destruct | figure 8 trailer race demolition
+Chain Racing | motor | 1 | chain rac|cars chained|train race|spectator drag | chain race speedway
+Bus Racing | motor | 0 | (bus|double decker) rac|school ?bus | school bus figure 8 race
+Truck Racing | motor | 0 | (truck|semi|big ?rig|lorry|monster) ?(rac|drag|jam|show|jump)|jumping truck|pick ?up race | european truck racing championship
+Trailer Parking | motor | 1 | moving trailer|onto the trailer|trailer being pull|king of the hill|running trailer|stop the truck|first to park | drive onto moving trailer contest speedway
+Lada and Low-Budget Offroad | motor | 0 | off ?road|mud trial|studded tire|truck ramming|mud ?bog|mudding|formula off|rock crawl|low res|trial truck|truck trial|jeep(?!.*barbie)|4x4|ice ?rac|hill ?climb|swamp bugg | formula offroad iceland
+Drifting and Spinning | motor | 1 | drift|sam sam|(?=.*motorsport)spinning|spinning (car|motor)|car spinning|gymkhana|autotest|autocross|donut|hooning|burnout | south african car spinning
+Auto Ball | motor | 1 | auto ?(ball|polo|mobile polo)|car (foot|soc)|cars? playing|car football|robot rocket | car football autoball
+Motoball | motor | 0 | moto ?(ball|polo|soccer|foot)|motorcycle (football|soccer|polo) | motoball european championship
+Tuk Tuk Racing | motor | 0 | tuk ?(tuk|it)|ape ?car|rickshaw|three ?wheel|reliant | ape car racing italy
+Sidecar and Speedway | motor | 0 | side ?car|speedway(?!.*(cycle|bicycle))|motorcycle|motorbike|moto ?(cross|gp|rac)|\bmoped|scooter|vespa|mini ?(moto|bike|motorbike)|bosozoku|drag bike|super ?cross|wheel ?stand|wheelie|monowheel|オート|globe of death|chariot.*motor|enduro|postie bike|ice speed | sidecar motocross grand prix
+Karts and Micro Cars | motor | 0 | kart|micro ?car|bobby ?car|mini ?car|cross ?kart|bumper ?car|figure of|crazy cart | bobby car racing downhill
+Hovercraft and Odd Vehicles | motor | 0 | hovercraft|jet ?(ski|pack|suit|car)|jetson|rocket (car|sled)|snow ?mobile|snowcross|quad\b(?!.*(skat|somer))|segway|e ?bike|electric (skate|unicyc|scooter)|one ?wheel|velomobile|solar (car|race)|flying car | jet suit race
+Auto Racing | motor | 0 | \b(race of champions|nascar|formula|f1|rally|le mans|racing cars?|car (rac|show|jump)|max verstappen|drag rac|stock car|car transporter|safari rac|24 hours|grand prix|gran prix|gp\b)|cars?\b | race of champions
+Belt Sander Racing | robot | 0 | belt ?sander|power ?tool (rac|drag)|drill (battle|war|race) | belt sander racing
+Conveyor and Roomba Racing | robot | 0 | conveyor|treadmill|roomba|rice cooker | -
+
+# --- water ---
+Greasy Pole | folk | 0 | (greas|oil|slip|soap)\w* (pole|telephone)|cuccagna|yagli direk|gostra|cockaigne|palo encebado | gloucester greasy pole contest
+Death Diving | water | 1 | death ?div|dods|\bdoods|belly ?flop|bomb(ing)? (champ|compet)|manu\b|splash ?div|cannon ?ball (contest|div|compet) | death diving world championship
+Cliff Diving | water | 1 | cliff ?div|high ?div|land ?div|bridge (jump|div)|mostar|water ?slide|quadruple somersault | red bull cliff diving highlights
+Freediving | water | 1 | free ?div|breath ?hold|apnea|static apn|dynamic with fins|monofin|fin swim|under pressure | freediving world championship
+Underwater Hockey | water | 0 | (underwater|ice) hockey under|underwater hockey|octopush | underwater hockey world championship final
+Underwater Rugby | water | 0 | underwater rugby|\buwr\b | underwater rugby champions cup
+Underwater Sports | water | 0 | underwater | underwater torpedo league
+Canoe Polo | water | 0 | (canoe|kayak) (polo|ball|sprint|cross|marathon|rac|slalom|freestyle|jump)|polocrosse kayak|extreme (kayak|slalom)|kayak|canoe | canoe polo world championship final
+Dragon Boat | water | 0 | dragon ?boat|long ?boat | dragon boat racing world championship
+Flugtag | air | 0 | flug ?tag|birdman|human powered fl|graveyard glider|flying machine | red bull flugtag best flights
+Cardboard and Raft Races | water | 0 | (cardboard|card ?boat|raft|bath ?tub|dry|milk carton|duct tape|lego|home ?made) .{0,6}(boat|regatta|race|raft)|raft race|henley on todd|boat race dry | cardboard boat race
+Surf Oddities | water | 0 | (wind ?|kite ?)?surf|speed windsurf|wake|sup\b|paddle ?board|foil(ing)?\b|skim ?board|water ?ski|barefoot ski|kneeboard|party wave|wave ?pool|wave basin|body ?board | water ski jumping championship
+Water Polo and Pool Games | water | 0 | water ?polo|pool (game|ball)|aqua|picig|water (fight|volley|basket|soccer|football)|volleyball on water|swim|synchroni[sz]ed swim|flotable|floating|splash|aquatics|log rid | inflatable water polo
+Stalen Ros and Water Bikes | water | 0 | stalen ros|bike race on water|on water|water bike|canal (jump|vault) | red bull stalen ros
+Pole Vaulting Canals | water | 0 | fierl|fierste|ljep|canal pole|polsstok|far leaping|slootje | fierljeppen dutch canal vaulting
+Boat and Submarine Racing | water | 0 | submarine|boat|regatta|row(ing)?\b|sail|yacht|gondola|coracle|jet ?boat|offshore|barge|river race|tug ?boat | jet sprint boat racing
+Fishing Contests | water | 0 | fish|noodling|angl(ing|er)|\bcarp\b|redneck fish|net ?throw|cast(ing)? net | redneck fishing tournament
+
+# --- snow and ice ---
+Yukigassen | winter | 0 | yukigassen|snow ?ball | yukigassen snowball fight championship
+Snow Shovel Racing | winter | 0 | snow ?shovel|shovel rac|snow ?fight | snow shovel racing world championship
+Skijoring | winter | 0 | ski ?j(o|oe)r|horse ski|skiers? towed|horse drawn .*ski | skijoring horse race
+Ice Cross | winter | 0 | crashed ice|ice ?cross|red bull ice | red bull crashed ice final
+Pond Skimming | winter | 0 | pond ?skim|slush cup|summer ski|grass ?ski|hillbilly ski|dry ?slope|roller ?ski|skuggl | pond skimming best of
+Ski Ballet | winter | 0 | ski ?(ballet|dance)|acroski|hot ?dog|mogul(?!.*chess) | ski ballet world championship 1980s
+Speed Skiing and Ski Oddities | winter | 0 | speed ski|telemark|ski (bike|bob|mountain|fly|joust)|snow ?(bike|skat|kite|board|shoe|volley|golf|polo)|gelande|ski ?cross|\bskii?(ing|er)?s?\b|yak ski | speed skiing world record
+Sled Sports | winter | 0 | sled|sparktavling|sleigh|toboggan|luge|skeleton|bobs|hornschlitten|sledge|lukvrame|dog sled|kick ?sled | hornschlittenrennen
+Broomball | winter | 0 | broom ?ball | broomball world championship
+Ice Football | winter | 0 | (ice|snow|swamp) (football|soccer|rugby|cricket|frisbee)|(on|play\w*) ice\b|ice (bowl|wrest|block) | ice football match
+Bandy and Ringette | winter | 0 | \bbandy\b|ringette|spong?ee?\b|ice hockey|shinny | bandy world championship final
+Ice Stock | winter | 0 | ice ?stock|stock ?sport|eisstock|bavarian curl|candlestick curl | eisstock weitsport world championship
+Yak and Skillet Curling | winter | 0 | curling|curler | skillet curling
+Ice Swimming and Floe Running | winter | 1 | ice (swim|float|floe)|floe|winter swim|ice bath|polar plunge|sauna | winter swimming world championship
+Ice Boats and Ice Craft | winter | 0 | ice ?(boat|yacht|sail|climb|canoe|dragon|skat|dance|carv|hole|drift) | ice canoe race quebec
+
+# --- animals ---
+Horse Diving | animal | 1 | horse diving|diving horse|atlantic city | -
+Suicide Race | animal | 2 | suicide (horse )?race|omak | omak suicide race
+Buzkashi | animal | 2 | buzkash|kok ?boru|kokpar|ulak | kok boru world nomad games final
+Hobby Horsing | goof | 0 | hobby ?(hors|dog|bik|cross)|horse ?paint|cock ?horse | hobby horse championship
+Horseball and Pato | animal | 0 | horse ?ball|\bpato\b|polo ?crosse | horseball world cup final
+Elephant and Camel Sports | animal | 1 | elephant|camel | camel racing
+Yak and Ox Racing | animal | 1 | (yak|ox|oxen|buffalo|bullock|cow|cattle|water buffalo|bull|pacu|goat|donkey|mule|burro|llama|alpaca|zebra|reindeer|ostrich|emu|sheep).{0,8}(rac|derby|polo|cart|jawi|basket|grand)|pacu|kambala|karapan|carrese|ostrich | ostrich race
+Pig Racing | animal | 0 | (pig|piglet|hog|piggy|piggies|piggie)s?\b(?!.*(rig|n ford)) | pig racing league of pigs
+Pig N Ford Races | motor | 0 | pig ?(n|and) ?ford|pin n ford | pig n ford races tillamook
+Dachshund and Dog Races | animal | 0 | (corgi|wiener dog|dachs|sausage dog|jack russell|terrier|dog|greyhound|puppy|poodle|pug|husky).{0,14}(rac|derby|hurdl|chall|run)|running of the wieners | dachshund race
+Dock Diving | animal | 0 | dock ?(div|dog|jump)|dog ?(div|jump|dock|agil|show|danc|surf|frisbee|obed|compet|sport|couch)|disc ?dog|fly ?ball|canicross|canine | dock diving dog championship
+Sheepdog Trials | animal | 0 | sheep ?dog|herding | sheepdog trials final
+Duck Herding and Races | animal | 0 | ducks?\b(?!.*(call|rubber|hunt)) | duck racing pacu itiak
+Rabbit Hopping | animal | 0 | rabbit|bunny|kanin | rabbit hopping competition
+Frog Jumping | animal | 0 | frog | calaveras frog jumping jubilee
+Hamster and Rodent Racing | animal | 0 | hamster|\brats?\b|guinea|gerbil|mouse(?! ?(click|trap))|squirrel | hamster race
+Snail Racing | animal | 0 | snail|turtle|tortoise|cockroach|hermit crab|lizard|worm rac | world snail racing championship
+Worm Charming | animal | 0 | worm | world worm charming championships
+Cat Games | animal | 0 | (?<!tip )cats?\b(?!.*slot) | cat agility competition
+Bird Sports | animal | 0 | vinken|pigeon|parrot|bird (train|agil|sing|song|race|sport)|falcon|chicken|rooster|hen (rac|olymp)|budgie | vinkensport
+Animal Calling | animal | 0 | (hog|pig|deer|duck|turkey|bird|elk|moose|husband|cow|goose|hirsch|big ?foot|seagull|gull|wolf|stag).{0,12}(call|rohr|screech|imitat|howl|sound)|screech|hollerin|husband call | seagull screeching european championship
+Chuckwagon and Chariot Racing | animal | 1 | chuck ?wagon|chariot|trotting|roman ride|four in hand|combined driving|carriage | chuckwagon racing calgary stampede
+Rodeo | animal | 1 | rodeo|(calf |team |trick |steer )?roping|bronc|bull ?(rid|bal)|steer|barrel racing|cow ?boy|charreada|wild cow|ranch(er)?|mutton bust|goat (ty|rop|cap)|rustling|arrest the goat|cutting horse|calf | wild cow milking rodeo
+Palio | animal | 1 | \bpalio\b(?!.*(botti|batterie|caci|oca|cuccagna|mare))|quintana|giostra | palio di siena race
+Equestrian Oddities | animal | 1 | horse|horses|jockey|equest|dressage|pony|ponies | mounted games world championship
+Bug and Critter Contests | animal | 1 | (beetle|spider|crab|lobster|bee|goat|cow|sheep|lamb|bull|opossum|possum)s?\b | possum toss
+
+# --- ball, stick and goal ---
+Roofball | ball | 0 | roof ?ball | roofball world championship
+Botaoshi | combat | 1 | bo ?tao ?shi|japan ?s game of war | botaoshi japan pole game
+KLASK | games | 0 | klask | klask world championship final
+Sock Em Boppers | goof | 1 | sock ?em bop | -
+Anvil Shooting | trade | 1 | (launching )?anvils? | anvil shooting world championship
+Blind Football | ball | 0 | blind(en)? ?(football|soccer|baseball)|goal ?ball|beep ?baseball|villeroux|blindenbaseball | blind football paralympics final
+Powerchair and Wheelchair Sports | ball | 0 | power ?chair|wheel ?chair|murder ?ball|para ?lymp|sitting volley|para ?sport|sledge hockey|amputee|adaptive | wheelchair rugby final
+Banana Ball | ball | 0 | banana ?ball|savannah bananas|party animals|cosmic baseball|phosphoresc|glow in the dark base|new england glow | savannah bananas banana ball highlights
+Pesapallo | ball | 0 | pesap | pesapallo finnish baseball final
+Wiffle Ball | ball | 0 | wiff ?le|wiffs|blitz ?ball|stick ?ball(?!.*native)|mdwiff|old line wiff | wiffle ball championship
+Vintage and Odd Baseball | ball | 0 | base ?ball|rumble ?ball|kick ?ball|soft ?ball|\bbrannboll|rounders|oina\b|lapta|schlagball|trobriand|cricket|over the line | trobriand cricket
+Dodgeball | ball | 0 | dodge ?(ball|disc)|dizzy ?ball|queimada|grip city | dodgeball world championship final
+Omegaball | ball | 0 | omega ?ball | omegaball match
+Sepak Takraw | ball | 0 | sepak|takraw|chinlone|kick volleyball|tekong | sepak takraw final
+Footvolley and Teqball | ball | 0 | teq ?ball|foot ?(volley|net|tennis)|fut ?net|futevolei|(soccer|football) tennis|volleyball with soccer|jianzi|da ?cau|shuttlecock|hacky|footbag|head ?(is|er)?s? ?(tennis|pong)|with their heads|headis | teqball world championship final
+Bossaball and Volleyball Variants | ball | 0 | bossa ?ball|volley|fist ?ball|faustball|spike ?ball|round ?net|bish ?ball|hooverball | bossaball match
+Cycle Ball | ball | 0 | cycle ?ball|rad ?ball|artistic cycl|kunstrad|synchroni[sz]ed (artistic )?(road )?bi(ke|cycl) | cycle ball world championship final
+Bike Polo and Unicycle Sports | ball | 0 | unicycl|polo with|(cargo )?bike polo|bicycle polo|hardcourt polo | bike polo world championship final
+Foot Golf and Golf Variants | ball | 0 | foot ?golf|fowling|speed ?golf|park ?golf|finga ?golf|disc ?golf|frisbee golf|mini(ature)? ?golf|crazy golf|adventure golf|putt ?putt|urban golf|hornuss|ice golf|croquet|extreme golf|long(est)? drive|golf|gator mountain|carrot jug | world crazy golf championship
+Ultimate and Frisbee | ball | 0 | frisbee|ultimate(?=.*(disc|frisbee))|kan ?jam|flying disc|guts\b.*fris|disc sport | freestyle frisbee championship
+Hurling and Shinty | ball | 1 | hurling|shinty|camogie|gaelic|all ireland|poc fada|mayo\b | hurling all ireland final highlights
+Lacrosse and Stickball | ball | 1 | lacrosse|stick ?ball|little brother of war | choctaw stickball world series
+Mesoamerican Ball Games | folk | 0 | mesoameric|ulama\b|ullamaliztli|pelota (mixteca|dura|maya)|pasaru?ta|pok ta pok|chaah|south american indige|lucha tarahumara|rarajipari|fire ?ball|kukichorra | ulama mesoamerican ball game
+Basque Sports | folk | 0 | basque|jai ?alai|pelota|harrijas|ingude|aizkol|herri kirol|zesta | jai alai championship
+Handball Variants | ball | 0 | hand ?ball|\bfives\b|tchouk|wall ?ball|roll ?ball|rollball|kin ?ball|hemsball|church hand|palo\b|korf|netball|pushball | tchoukball final
+Racket Oddities | ball | 0 | real tennis|tennis|padel|pickle ?ball|typti|squash|racquet|badminton|crossminton|racketlon|ping ?pong|table tennis|hardbat|beach paddle|matkot|frescobol|kyykka(?=xx) | real tennis world championship
+SlamBall and Basketball Variants | ball | 0 | slam ?ball|bas(k|ketbal)|basket ?ball|dunk|hoops?\b(?!.*hula)|pop a shot|bird ?sket|bread ?basket|legsket|streetball|free ?throw|unrivaled|leg ?sket | slamball highlights
+Oddball Football | ball | 1 | foot ?ball|soccer|futsal|flag football|aussie rules|footy|afl\b|longest kick|rugby|swamp soccer|harpastum|disco ?foot|walking football|3 sided|gridiron|beach rugby|\bfut\b|penalty|goalie | discofoot
+Floorball and Hockey Variants | ball | 0 | floor ?ball|street hockey|ball hockey|roller hockey|rink hockey|inline hockey|hockey|gorodki | rink hockey world championship final
+Quidditch | ball | 0 | quidd|quadball|muggle | quidditch world cup final
+Roller Derby | ball | 1 | roller ?derby|rollergames | roller derby championship bout
+Polo Variants | ball | 0 | \bpolo\b | elephant polo
+Boxball and Playground Ball | ball | 0 | (box|blow|fish|fizz|chair|bench|tire|face|melon|air|boot|jump|gym|bubble|swiss|can|punch|speed|tether|four ?square|gaga|juggle|catchless free|base ?wheel|bumper) ?ball|four square|gaga pit|baseball?wheel|jumbal|rekeet | tetherball championship
+
+# --- target and precision ---
+Lawn Bowls and Bocce | skill | 0 | lawn bowl|bowls\b|bocc[ei]|petanque|boules|indoor bowl|nick brett|bocce | world indoor bowls championship
+Irish Road Bowling | skill | 0 | road bowl|boule de fort|klootsch|klotschiess|boss?eln|curve bowl | irish road bowling final
+Kubb and Molkky | skill | 0 | \bkubb\b|molk?ky|finska|sjoelen|kyykka|gorodki | kubb world championship final
+Bowling Variants | skill | 0 | candlepin|duckpin|bowling|skittle|ninepin|nine ?pin|kegel|exeter money|bottle ?ship | candlepin bowling championship
+Cornhole and Tossing Games | skill | 0 | corn ?hole|donk\b|washer (pitch|toss)|horse ?shoe|quoit|ring (toss|game)|ringing game|bag toss|pop ?darts|toad in the hole|lawn dart|shuffle ?board|knob throw|skee ?ball|dainty|ladder ball|washers|coin (toss|pitch|push)|rana\b|sapo\b|tejo|bottle flip|flip (it )?onto the box|table skittles|pitch ?and ?toss|loose a turn | cornhole world championship final
+Darts | skill | 1 | \bdarts?\b | extreme darts trick shots
+Billiards Oddities | skill | 0 | billiard|snooker|\bpool\b|\bcue\b|trick shot|artistic pool|roombill | artistic pool trick shot championship
+Archery Variants | skill | 0 | archer|arrow|\bbow\b|kyudo|crossbow|blow ?gun|foot arch | flight archery
+Shooting Oddities | skill | 1 | shoot(ing)?\b(?!.*(basket|throw|hoop))|sling|slack ?shoot|fast draw|cannon|musket|gun\b|rifle|pistol|trombonieri|arquebus|marksman | slingshot world cup
+Stone Skimming | skill | 0 | ston(e|ing) ?skim|skimming|skipping stones|stone ?skip|rock skip | world stone skimming championships
+Conkers | skill | 0 | conker | world conker championships
+Odd Object Throwing | goof | 0 | (mullet|cow ?(pat|chip)|haggis|tuna|gumboot|wellie|welly|boot|hammer|kitchen sink|dwarf|midget|peat|sheaf|cell|cabbage|fruitcake|opossum|broom|flip ?flop|plate|dung|remote).{0,6}(toss|throw|hurl|wang|fling)|haggis | gumboot throwing championship
+Knur and Spell | folk | 0 | knur|tip ?cat|billarda|gilli|gulli|lippa|tipcat|cirulla | gilli danda
+
+# --- strength ---
+Highland Games | strength | 0 | highland game|caber|stone (put|lift)|heavy athletics|stone of | highland games caber toss world championship
+Strongman | strength | 0 | strong ?(man|men|woman|est)|atlas stone|weight ?lift|power ?lift|dead ?lift|farmer s|boulder over|tyre (roll|flip)|tire (roll|flip|throw)|longest tyre|grip (strength|sport|comp)|strong grip|snatch and grab|strength|muscle|bench press|yoke|keg toss|onbashira|husafell|stone carry|24 man|plate pinch|push ?up|pull ?up|sit ?up|plank|crossfit | grip sport championship
+Log and Pike Push | strength | 0 | pike push|push of pike|log (push|toss|carry|lift) | -
+
+# --- flips, climbing, air ---
+Parkour | air | 0 | parkour|parcour|grasskour|freerun|free ?runn|skill semifinal|\bspl\d|speed run wall | parkour world championship final
+Trampolining and Tumbling | air | 0 | trampolin|tumbl|teeter ?board|korean plank|russian swing|swing(ing)?\b(?!.*(sword|bat))|kiik|flips?\b|gymnast|mallakh|acrobat|acro\b|cheer|handstand|aerobic|wall ?tramp|back ?flip|somersault|pole (sport|danc)|synchroni[sz]ed pole|jump(ing)? on poles|horizontal bar|calisthen|human tower|castell|pyramid|yogasana|yoga|box jump|contort|hula|wheel gym|cyr wheel|gymna|tower building|chair climb|climbing around | mallakhamb championship
+Wall and Speed Climbing | air | 0 | climb|boulder(ing)?\b|garnbret|ice climb|coconut tree|rope climb|chimney | speed climbing world record final
+Slacklining | air | 0 | slack ?lin|high ?lin|tight ?rope|wire walk|rope walk|slack line | slackline world cup trickline
+Pogo | air | 0 | \bpogo\b | pogopalooza finals
+Jump Rope | air | 0 | jump ?rope|double ?dutch|rope ?(skip|jump)|skipping rope|speed rope | jump rope world championship double dutch
+Wingsuit and Skydiving | air | 0 | sky ?div|wing ?suit|base jump|para ?(glid|motor|chut|trike)|hang ?glid|body ?flight|canopy|wind tunnel | indoor skydiving world cup freestyle
+Air Racing and Aircraft | air | 0 | air ?rac|blimp|balloon rac|hot ?air|aerobatic|airplane|plane\b|planes\b|helicopter|glider|ornith|flour bomb|crop dust|jet\b|helic|pilot | red bull air race
+Kite Fighting | air | 0 | kite|patang | kite fighting festival
+BMX and Bike Tricks | air | 0 | \bbmx\b|bike (trial|trick|hop|jump|park)|flatland|trials? bike|cycl\w* (up|stair|speedway)|cycle speedway|bicycle speedway|slopestyle|mountain bik|fixie|fixed gear|penny farth|tall ?bike|high wheel|hump ?bike|pedal|tandem|bicycle|bi?cycling|\bbikes?\b|cyclist|velodrome|keirin|cyclo ?cross|\bcycl | bmx flatland world championship
+Skateboarding Oddities | air | 0 | skate ?board|long ?board|finger ?board|downhill skat|street ?luge|headslid|sport ?hocker|freebord|snakeboard|\bskat(e|ing|er)\b | freestyle skateboarding world championship
+Roller Sports | air | 0 | roller|inline|limbo skat|quad skat|heely|blading | freestyle slalom skating world championship
+
+# --- skill and performance ---
+Cup Stacking | skill | 0 | cup ?stack|sport ?stack|speed ?stack|stacking|cup fill|fill up the|tap ?fill | sport stacking world championship
+Yo-Yo | skill | 0 | yo ?yo | world yoyo contest final
+Spinning Tops | skill | 0 | spin(ning)? ?tops?|top spin|bey ?blade|beyblad | spinning top battle championship
+Juggling | skill | 0 | juggl|diabolo|devil ?stick|poi\b|contact juggl | combat juggling tournament
+Kendama and Pen Spinning | skill | 0 | kendama|pen ?spin|finger ?tut|coin roll|cardistry | pen spinning world tournament final
+Whip Cracking | skill | 0 | whip|schnalz|sciucar | whip cracking championship
+Marching Arts | skill | 0 | baton|colou?r ?guard|drum ?(line|corps|major|fight)|marching band|majorette|flag (throw|toss)|drumm|\bdrums? | drumline battle
+Air Guitar | skill | 0 | air ?(guitar|dj|drum) | air guitar world championship final
+Sign Spinning | skill | 0 | sign spin|arrow spin | world sign spinning championship
+Dance and Music Battles | skill | 1 | beat ?box|rap battle|danc|breaking|break ?danc|disco|limbo|ballroom|whistl|yodel|karaoke|musical saw|violin|piano|lip ?sync|cow ?bell|campanacci|bell ring|metal knit | beatbox battle world championship final
+Lock Picking | skill | 0 | lock ?pick|safe ?crack | lockpicking championship
+Balloon Games | goof | 0 | balloons? | balloon world cup
+Facial Contests | goof | 0 | gurn|make a face|ugly|mullet|beard|m(o|ou)ustache|staring|stare ?down|laugh | world gurning championship
+Hair and Wig Contests | goof | 0 | \bwig\b|hair | -
+Competitive Doing Nothing | goof | 0 | sleep|sitting|do(ing)? nothing|space ?out|paal ?zitten|pole ?sit|endurance sit|last man|hanging|who could hang|hold on|hands on | space out competition
+Liars Contests | goof | 1 | liar|lying|bull ?shit|insult|cherry | biggest liar competition
+Extreme Mail and Delivery | trade | 0 | mail|deliver|courier|parcel|messenger | cycle messenger world championship
+Extreme Ironing | goof | 0 | ironing | extreme ironing championship
+Table Setting and Waiting | trade | 0 | table setting|bus(s)?ing tables | table setting competition
+
+# --- festivals and regional ---
+Festival Contests | folk | 1 | festival|bun (festival|bang)|naked man|bonfire|bridge battle|gioco del ponte|disfida|fireworks|rocketry|teufelsrad|devil s wheel|oktoberfest|running of|batterie|procession | gioco del ponte pisa
+Shepherds Leap and Regional | folk | 0 | shepherd|salto del pastor|pata khela|lagori|pittu|yubi|lakpi|tutum|pajura|insuknawr|tuola|hornuss|traditional (game|sport)|ancient (game|sport)|indigenous (game|sport)|folk game|nomad games|village|three manly|trabol|boltra|ludus|sarapino | yubi lakpi manipur
+War Cries and Haka | folk | 0 | war ?cry|haka|ulu uli|ululat | haka competition te matatini
+
+# --- broad catch-alls, last ---
+Kickboxing and MMA | combat | 2 | \bmma\b|kick ?box|muay|\bufc\b|mix(ed)? martial|\bk ?1\b|fight(ing|er|ers|s)?\b|fierce|brawl|\bko\b|knock ?out|boxing|boxer|jiu|jitsu|\bbjj\b|judo|karate|taekwondo|grappl|martial|self defen|\bduel|combat|meat kick | -
+Pro Wrestling Oddities | combat | 2 | wrestl|\bwwe\b|lucha|joe hendry | lucha libre exotic wrestling
+Fencing | medieval | 0 | fenc(ing|er) | fencing championship highlights
+Championships of Something | goof | 1 | (world|national|european|german|state|international|american|british) (champion|record|cup|contest|tournament|final)|championships?|olympics? | -
+Miscellaneous Racing | race | 1 | \brac(e|es|er|ers|ing)\b|sprint|relay|hurdle|marathon|\brun(ning|ner)?\b | -
