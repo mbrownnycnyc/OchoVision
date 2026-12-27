@@ -1,4 +1,4 @@
-FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:52c82c7ad265b75620673ffa0de1d9182a78121e05c5c993b3e076413bc6f69c
+FROM docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
 USER root
 # Security fixes that Alpine has published since the base image was built.
 RUN apk upgrade --no-cache
