@@ -1,4 +1,4 @@
-# The Ocho
+# OchoVision
 
 A 1990s cable box for the sports nobody else will broadcast. It reads the history of
 [r/theocho](https://www.reddit.com/r/theocho/), works out which sport each post shows, checks that
@@ -6,6 +6,10 @@ the video still plays, finds more footage of the same sports, and airs the lot o
 programme guide with elevator music.
 
 The site is static: `public/` is everything. There is no server code and no API key.
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how it works, and where the video links are
+- [CONTRIB.md](CONTRIB.md): rules for contributors, human or agent
+- [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md): findings and accepted risks
 
 ## Run it
 
@@ -23,7 +27,7 @@ It has to be served over http(s); opening `index.html` as a file will not work.
 | `G` or Esc | back to the guide | `I` | rating, links, hide this video |
 | `+` `-` `X` | volume, mute | `N` | skip a clip |
 | `P` | power | `F` | full screen |
-| Space | pause | | |
+| Space | pause | `C` | captions (YouTube) |
 
 ## How the schedule works
 
@@ -31,7 +35,8 @@ Programmes are computed from the clock, the channel and your filters (`public/js
 with the same filters see the same thing at the same moment. Time is cut into half hours. Videos of 20 minutes
 or more get their own programme (red), a sport with enough clips gets its own half hour, and the rest air as
 clip reels. Green means every video in it is TV-G. Tuning in joins a show as far in as the
-clock says. YouTube sometimes refuses to start partway; then the clip starts from the top and the TV says so. Choosing something that is not on yet plays it "from tape".
+clock says. If YouTube's embedded player
+refuses to start partway, the clip starts from the top and a link opens it on youtube.com at the right second. Choosing something that is not on yet plays it "from tape".
 
 ## Permalinks and picture in picture
 

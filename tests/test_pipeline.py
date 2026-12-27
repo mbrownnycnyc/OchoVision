@@ -1,3 +1,4 @@
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -103,6 +104,29 @@ class TopUp(unittest.TestCase):
         pick = locate.top_up(out, Counter({0: locate.ENOUGH, 1: locate.ENOUGH - 30}))
         self.assertEqual(len(pick), 40)
         self.assertTrue(all(i.startswith("none1_") for _, i in pick))
+
+
+class Input(unittest.TestCase):
+    def test_ids_from_other_sites_cannot_leave_the_cache(self):
+        from common import valid
+        for m in (("a", "../../x"), ("a", ".."), ("p", "host/../../x"), ("p", "a/b?x=1"), ("y", "short"), ("w", "../x"), ("z", "x")):
+            self.assertFalse(valid(*m), m)
+        for m in (("a", "PSXLongplay521"), ("p", "peertube.example/w-1"), ("v", "-12_34"), ("y", "TXId5D4V8uc"), ("w", "File name (1).webm")):
+            self.assertTrue(valid(*m), m)
+
+    def test_only_https_is_opened(self):
+        from common import open_https
+        with self.assertRaises(ValueError):
+            open_https("file:///etc/passwd", 1)
+
+
+class Headers(unittest.TestCase):
+    def test_both_hosts_send_the_same_security_headers(self):
+        from common import ROOT
+        pages = dict(re.findall(r"^  ([\w-]+): (.+)$", (ROOT / "public/_headers").read_text(), re.M))
+        nginx = dict(re.findall(r'add_header ([\w-]+) "([^"]+)" always;', (ROOT / "deploy/nginx.conf").read_text()))
+        pages.pop("Strict-Transport-Security")          # the container speaks plain http behind a proxy
+        self.assertEqual(pages, nginx)
 
 
 class Throttling(unittest.TestCase):

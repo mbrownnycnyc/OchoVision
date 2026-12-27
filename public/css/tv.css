@@ -171,10 +171,11 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: .25em 1em; } dt { colo
 #ticker:is(:hover, :focus-visible) #tape { animation-play-state: paused; }
 #ticker:is(:hover, :focus-visible) b { text-decoration: underline; text-underline-offset: 3px; }
 #now-links { display: flex; gap: 14px; white-space: nowrap; }
-#now a, #osd a { color: var(--yellow); }
+#now a { color: var(--yellow); }
 #now button, #shrink { background: linear-gradient(#4c4a47, #2b2a28); border: 1px solid #000; border-top-color: #7d7a75; color: var(--paper); padding: 2px 11px; border-radius: 3px; white-space: nowrap; }
-#now :is(a, button):focus-visible, #osd a:focus-visible, #shrink:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
-#osd-links { grid-column: 1 / -1; display: flex; gap: 1.2em; font-size: .88em; }
+#now button[aria-pressed=true] { background: var(--yellow); color: #1b120c; }
+#now button:disabled { opacity: .4; cursor: default; }
+#now :is(a, button):focus-visible:focus-visible, #shrink:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 #shrink { display: none; position: absolute; z-index: 46; right: 10px; top: 10px; font-size: 18px; }
 .maxed #screen { position: fixed; inset: 0; z-index: 100; border-radius: 0; } .maxed #shrink { display: block; }
 .maxed #tv { container-type: normal; } #screen:is(:fullscreen, :-webkit-full-screen) { border-radius: 0; box-shadow: none; width: 100vw; height: 100vh; }
@@ -196,6 +197,9 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: .25em 1em; } dt { colo
 #lamps { display: flex; flex-direction: column; gap: 9px; } #lamps i { width: 9px; height: 9px; border-radius: 50%; background: #2b1010; }
 #lamp-on.on { background: #43e05c; box-shadow: 0 0 8px #43e05c; } #lamp-lock.on { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
 
+#about { flex: none; margin-top: -4px; font-size: 14px; line-height: 1; color: #a08c78; }
+#about a { color: inherit; }
+#about a:is(:hover, :focus-visible) { color: var(--yellow); }
 @media (max-width: 820px) {
   #tv { height: auto; width: 100%; aspect-ratio: auto; flex: 1 1 auto; padding: 7px; border-radius: 18px; }
   #screen { border-radius: 13px; }

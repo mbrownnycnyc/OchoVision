@@ -74,7 +74,8 @@ class Marionette:
 
 
 def cache_file(term):
-    return RAW / "search" / f"v-{hashlib.sha1(term.encode()).hexdigest()[:16]}.json"
+    # A short file name, not a security measure.
+    return RAW / "search" / f"v-{hashlib.sha1(term.encode(), usedforsecurity=False).hexdigest()[:16]}.json"  # nosemgrep: insecure-hash-algorithm-sha1
 
 
 def parse(x):

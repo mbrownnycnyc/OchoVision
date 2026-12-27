@@ -6,7 +6,7 @@ from collections import Counter
 
 import verify
 from classify import CAT_IDS, CATS, SPORTS, UNKNOWN, offtopic, rate, sport_of
-from common import ROOT, load, media_id, post_media, save
+from common import ROOT, load, media_id, post_media, save, valid
 
 CHANNELS = [
     # number, call sign, name, rule
@@ -54,6 +54,9 @@ def main():
     items, seen, why = [], set(), Counter()
 
     def add(key, m, title, own, sport, rating, reason, dur, date, score, located):
+        if not valid(*m):
+            why["odd id"] += 1
+            return
         o = over.get(key) or over.get(m[1]) or {}
         if o.get("hide"):
             why["hidden by override"] += 1

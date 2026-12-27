@@ -30,7 +30,7 @@ from collections import Counter
 import yt_dlp
 import verify
 from classify import SPORTS, UNKNOWN, offtopic, rate, sport_of
-from common import RAW, ROOT, UA, load, norm, post_media, save
+from common import RAW, ROOT, UA, load, norm, open_https, post_media, save
 
 PER_SPORT = {"y": 15, "d": 4, "a": 8, "v": 20, "p": 10, "w": 6, "b": 20, "n": 15}
 PER_SUBJECT = 10
@@ -106,7 +106,8 @@ def paced(kind, fn, query):
 
 
 def cache_path(kind, query):
-    return RAW / "search" / f"{kind}-{hashlib.sha1(query.encode()).hexdigest()[:16]}.json"
+    # A short file name, not a security measure.
+    return RAW / "search" / f"{kind}-{hashlib.sha1(query.encode(), usedforsecurity=False).hexdigest()[:16]}.json"  # nosemgrep: insecure-hash-algorithm-sha1
 
 
 def names_it(term, title):
@@ -134,7 +135,7 @@ def cached(kind, query, fn, ask=True):
 
 
 def getj(url):
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40))
+    return json.load(open_https(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=40))
 
 
 def youtube(q):
@@ -198,7 +199,7 @@ def niconico(q):
 def bilibili(q):
     u = "https://api.bilibili.com/x/web-interface/search/type?" + urllib.parse.urlencode({"search_type": "video", "keyword": q, "page": 1})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.bilibili.com/", "Cookie": f"buvid3={uuid.uuid4()}infoc"})
-    r = json.load(urllib.request.urlopen(req, timeout=40))
+    r = json.load(open_https(req, timeout=40))
     if r.get("code") != 0:
         raise RuntimeError(f"bilibili {r.get('code')} {r.get('message')}")
     return [{"p": "b", "id": e["bvid"], "title": html.unescape(re.sub(r"<[^>]+>", "", e["title"])),

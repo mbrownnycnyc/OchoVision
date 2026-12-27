@@ -53,7 +53,7 @@ def get(source, before, retries=40):
         url = SOURCES[use] + urllib.parse.urlencode({**q, **({"size": 100} if use == "pullpush" else {"limit": 100, "sort": "desc"})})
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            data = json.load(urllib.request.urlopen(req, timeout=180)).get("data")
+            data = json.load(open_https(req, timeout=180)).get("data")
             if data is None:
                 raise ValueError("no data in reply")
             return data

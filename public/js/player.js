@@ -36,7 +36,9 @@ export const cannotMute = (item) => 'vat'.includes(item.p) && !isNative(item);
 export class Player {
   constructor(mount, on) {
     this.mount = mount;
-    this.on = on;                    // { start, end, fail, cover }
+    this.on = on;                    // { start, end, fail, cover, covered, refused }
+    this.captions = false;
+    this.pip = false;
     this.volume = 0.7;
     this.muted = true;
     this.token = 0;
@@ -94,8 +96,8 @@ export class Player {
   load(item, offset, muted, live = null) {
     this.stop();
     const token = this.token;
-    this.fromTop = item.p === 'y' && offset >= 1 && Date.now() - (this.refusedAt || 0) < 15 * 60e3;
-    if (this.fromTop) { offset = 0; live = null; }
+    this.fromTop = item.p === 'y' && offset >= 1 && Date.now() - (this.refusedAt || 0) < 5 * 60e3;
+    if (this.fromTop) { this.on.refused(offset); offset = 0; live = null; }
     else if (item.p === 'y' && offset < 1 && this.item === item && Date.now() - (this.refusedAt || 0) < 1000) this.fromTop = true;
     const mine = (fn) => (...a) => { if (token === this.token) fn(...a); };
     this.item = item;
@@ -104,10 +106,11 @@ export class Player {
     this.caught = false;
     const mark = this.live;
     const fail = mine(() => {
-      // Joining a YouTube video partway through can be refused; the opening usually still plays.
-      // YouTube does this to a whole address for a while, and then refuses seeks too, so do not keep asking.
+      // YouTube's server can refuse an embedded player anything past the first minute, although the same video
+      // and start time work on youtube.com. Play the opening, and let the page offer that link instead.
       if (item.p === 'y' && (offset >= 1 || mark)) {
         this.refusedAt = Date.now();
+        this.on.refused(mark ? mark.offset + (Date.now() - mark.asked) / 1000 : offset);
         this.load(item, 0, this.muted);
         return;
       }
@@ -127,7 +130,7 @@ export class Player {
 
   native(item, at, start, end, fail) {
     const v = document.createElement('video');
-    v.playsInline = true; v.autoplay = true; v.muted = this.muted; v.volume = this.volume;
+    v.playsInline = true; v.disablePictureInPicture = !this.pip; v.autoplay = true; v.muted = this.muted; v.volume = this.volume;
     this.video = v;
     this.mount.append(v);
     v.addEventListener('playing', start);
@@ -166,16 +169,18 @@ export class Player {
     try { YT = await youtubeApi(); } catch { fail(); return; }
     mine(() => {
       const div = document.createElement('div');
+      // The mouse never reaches YouTube's player, except through wake(). That keeps its hover overlay away, and Firefox's
+      // picture-in-picture button, which would stay on screen if the mouse were cut off after it had appeared.
+      this.mount.classList.add('handsoff');
       this.mount.append(div);
       this.yt = new YT.Player(div, {
         host: 'https://www.youtube-nocookie.com',
         videoId: item.v,
-        playerVars: { autoplay: 1, controls: 0, fs: 0, disablekb: 1, start: at, rel: 0, playsinline: 1, iv_load_policy: 3, mute: this.muted ? 1 : 0, origin: location.origin },
+        playerVars: { autoplay: 1, controls: 0, fs: 0, disablekb: 1, start: at, rel: 0, playsinline: 1, iv_load_policy: 3, mute: this.muted ? 1 : 0, cc_load_policy: this.captions ? 1 : 0, origin: location.origin },
         events: {
           onReady: mine((e) => { this.apply(); e.target.playVideo(); }),
+          onApiChange: mine(() => this.subtitle()),
           onStateChange: mine((e) => {
-            // While it plays, the mouse passes over it, so YouTube's hover overlay stays away.
-            this.mount.classList.toggle('handsoff', e.data === 1 || e.data === 3);
             this.curtain(e.data);
             if (e.data === 1) start();
             if (e.data === 0) end();
@@ -227,6 +232,18 @@ export class Player {
     else if (state === 3) { later(400, 'static'); this.stall = setTimeout(() => { if (token === this.token) this.giveUp(); }, this.live ? 9000 : 15000); }
   }
 
+  /** Closed captions. Only YouTube's player lets a page switch them; it shows them if the video has any. */
+  setCaptions(on) { this.captions = on; this.subtitle(); }
+  subtitle() {
+    if (!this.yt?.loadModule) return;
+    if (!this.captions) { this.yt.unloadModule('captions'); return; }
+    this.yt.loadModule('captions');
+    const tracks = this.yt.getOption?.('captions', 'tracklist') || [];
+    if (!tracks.length || this.yt.getOption('captions', 'track')?.languageCode) return;
+    const mine = (navigator.language || 'en').slice(0, 2);
+    this.yt.setOption('captions', 'track', { languageCode: (tracks.find((t) => t.languageCode?.startsWith(mine)) || tracks[0]).languageCode });
+  }
+
   paused() { return this.video ? this.video.paused && !this.video.ended : this.yt?.getPlayerState?.() === 2; }
 
   /** Pause or carry on. False if this source's player takes no orders. */
@@ -270,6 +287,7 @@ export class Player {
     if (this.yt?.setVolume) {
       this.yt.setVolume(this.volume * 100);
       if (this.muted) this.yt.mute(); else this.yt.unMute();
+      this.subtitle();                  // YouTube turns captions on by itself when a video starts muted
     }
   }
 }

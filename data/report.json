@@ -1,20 +1,20 @@
 {
   "built": "2026-12-27",
   "posts_read": 18532,
-  "videos": 7525,
-  "posted_to_theocho": 6559,
+  "videos": 7658,
+  "posted_to_theocho": 6692,
   "found_elsewhere": 966,
-  "youtube_shorts_for_reels": 38,
+  "youtube_shorts_for_reels": 40,
   "sports": 352,
-  "sport_recognised_pct": 84.6,
+  "sport_recognised_pct": 84.7,
   "ratings": {
-    "TV-G": 3760,
-    "TV-PG": 3204,
-    "TV-14": 493,
-    "TV-MA": 68
+    "TV-G": 3841,
+    "TV-PG": 3246,
+    "TV-14": 501,
+    "TV-MA": 70
   },
   "sources": {
-    "y": 3586,
+    "y": 3719,
     "b": 86,
     "v": 396,
     "a": 91,
@@ -30,9 +30,9 @@
     "2012": 11,
     "2013": 5,
     "2015": 575,
-    "2016": 903,
-    "2017": 890,
-    "2018": 707,
+    "2016": 913,
+    "2017": 904,
+    "2018": 816,
     "2019": 608,
     "2020": 418,
     "2021": 323,
@@ -43,10 +43,10 @@
     "2026": 488
   },
   "left_out": {
-    "dead link": 4135,
+    "dead link": 3977,
     "no video link": 3278,
     "removed or deleted post": 3153,
-    "repost": 1366,
+    "repost": 1391,
     "length out of range": 34,
     "off topic": 7,
     "hidden by override": 1

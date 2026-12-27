@@ -1,6 +1,7 @@
 import json
 import re
 import unicodedata
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +31,27 @@ def media_id(url):
         if m:
             return provider, m.group(1)
     return None
+
+
+# Ids come from posts and other sites' search results, and end up in file names and player addresses.
+ID_OK = {k: re.compile(v, re.A) for k, v in {
+    "r": r"[a-z0-9]+", "y": r"[\w-]{11}", "v": r"-?\d+_\d+", "d": r"\w+", "m": r"\d+", "s": r"\w+", "a": r"\w[\w.-]*", "i": r"\w+",
+    "n": r"(?:sm|so|nm)\d+", "b": r"BV\w{10}", "t": r"[0-9a-f]{32}", "p": r"[a-z0-9][a-z0-9.-]*/[\w-]+", "o": r"[\w@:.-]+"}.items()}
+
+
+def valid(provider, vid):
+    """Wikimedia names are free text and are only ever percent-encoded into an address."""
+    if provider == "w":
+        return "/" not in vid and "\\" not in vid
+    return provider in ID_OK and bool(ID_OK[provider].fullmatch(vid))
+
+
+def open_https(req, timeout):
+    """urlopen also reads file:// and ftp://. Nothing here should."""
+    url = req if isinstance(req, str) else req.full_url
+    if not url.startswith("https://"):
+        raise ValueError(f"not https: {url[:80]}")
+    return urllib.request.urlopen(req, timeout=timeout)  # nosemgrep: dynamic-urllib-use-detected
 
 
 def norm(s):

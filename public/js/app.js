@@ -25,7 +25,8 @@ const screen = $('screen');
 let guide, filters, channels = [], schedule, player, audio, muzak;
 let mode = 'off';                       // off | guide | tuned
 let ch = store.get('ch', 8);            // channel on the tuner
-let live = null;                        // { program, index, demand, list }
+let live = null;                        // { program, index, demand, list, item, refused }
+let captions = store.get('captions', false);
 let vol = store.get('vol', 7), muted = false, music = store.get('music', true);
 let sel = { row: 0, slot: 0 }, windowStart = 0, lastInput = 0, scroll = 0, rowEls = [];
 let hidden = new Set(store.get('hidden', []));
@@ -122,7 +123,7 @@ function inStep() {
   return n.item.i === live.item.i && Math.abs(player.position() - n.offset) < 5;
 }
 function play(item, offset) {
-  live.item = item;
+  live.item = item; live.refused = null;
   const here = parseHash(location.hash);
   if (here && here.id !== item.i) history.replaceState(null, '', location.pathname + location.search);   // moved on from the linked clip
   nowPlaying();
@@ -232,10 +233,28 @@ function fullLabel() {
   if (mode === 'tuned') banner();
 }
 const pageOf = (x) => ({ r: `https://v.redd.it/${x.v}`, y: `https://www.youtube.com/watch?v=${x.v}`, d: `https://www.dailymotion.com/video/${x.v}`, v: `https://vkvideo.ru/video${x.v}`, m: `https://vimeo.com/${x.v}`, s: `https://streamable.com/${x.v}`, a: `https://archive.org/details/${x.v}`, t: `https://rutube.ru/video/${x.v}/`, b: `https://www.bilibili.com/video/${x.v}`, n: `https://www.nicovideo.jp/watch/${x.v}`, p: `https://${x.v.split('/')[0]}/w/${x.v.split('/')[1]}`, i: `https://imgur.com/${x.v}`, w: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x.v)}` })[x.p];
-function linksFor(x, source = false) {
-  const link = (href, t) => el('a', { href, textContent: t, target: '_blank', rel: 'noopener' });
-  const thread = x.i.startsWith('x') ? null : link(`https://www.reddit.com/r/theocho/comments/${x.i}/`, 'Reddit thread');
-  return [source && link(pageOf(x), PROVIDERS[x.p]), thread].filter(Boolean);
+const outside = (href, t) => el('a', { href, textContent: t, target: '_blank', rel: 'noopener' });
+const stamp = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, t = String(Math.floor(s) % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${t}` : `${m}:${t}`; };
+/** Where the broadcast has got to in a clip YouTube would not join partway. */
+const missed = () => Math.min(live.item.d - 1, live.refused.offset + now() - live.refused.since);
+/** youtube.com does honour the start time when its embedded player will not, so link there, at the current second. */
+function joinLink() {
+  const a = outside(pageOf(live.item), `Watch from ${stamp(missed())} on YouTube`);
+  a.addEventListener('click', () => { a.href = `${pageOf(live.item)}&t=${Math.floor(missed())}s`; if (!player.paused()) player.toggle(); });
+  a.href = `${pageOf(live.item)}&t=${Math.floor(missed())}s`;
+  return a;
+}
+function captionLabel() {
+  const b = $('now-cc'), can = live?.item?.p === 'y';
+  b.disabled = !can;
+  b.setAttribute('aria-pressed', can && captions);
+  b.title = can ? 'Closed captions, if this video has them (C)' : 'This source has no captions to switch on';
+}
+function caption() {
+  if (live?.item?.p !== 'y') { notice('This source has no captions to switch on'); return; }
+  captions = !captions; store.set('captions', captions);
+  player.setCaptions(captions); captionLabel();
+  notice(captions ? 'Captions on, if this video has them' : 'Captions off');
 }
 function nowPlaying() {
   const x = live?.item;
@@ -252,7 +271,8 @@ function nowPlaying() {
     tape.style.animation = 'none'; void tape.offsetWidth; tape.style.animation = '';
     tape.style.animationDuration = `${Math.max(8, tape.firstChild.offsetWidth / 70)}s`;
   }
-  $('now-links').replaceChildren(...linksFor(x));
+  $('now-links').replaceChildren(...(live.refused ? [joinLink()] : []));
+  captionLabel();
 }
 
 /* ---------- permalinks ---------- */
@@ -289,7 +309,6 @@ function banner(keep = 6000) {
   $('osd-sub').textContent = `${sportOf(x).n} · ${x.l ? `found on ${PROVIDERS[x.p]}` : 'r/theocho'}, ${x.y}${x.q ? ' · silent clip' : ''}`;
   $('osd-rate').replaceChildren(el('span', { className: 'badge', textContent: RATINGS[x.r] }));
   $('osd-time').textContent = live.demand ? mins(x.d) : span(live.program);
-  $('osd-links').replaceChildren(...linksFor(x));
   $('osd').hidden = false;
   clearTimeout(osdTimer);
   osdTimer = setTimeout(() => { $('osd').hidden = true; }, keep);
@@ -416,6 +435,7 @@ function away() { $('mount').classList.toggle('nopip', !pip && document.visibili
 }
 function setPip(on) {
   pip = on; store.set('pip', on);
+  player.pip = on; if (player.video) player.video.disablePictureInPicture = !on;
   try { navigator.mediaSession?.setActionHandler('enterpictureinpicture', on ? () => player.video?.requestPictureInPicture() : null); } catch { /* not in this browser */ }
   if (!on && document.pictureInPictureElement) document.exitPictureInPicture();
 }
@@ -524,7 +544,7 @@ function details() {
   if (!x.l) rows.push(['Score', x.u.toLocaleString()]);
   openPanel('info', 'Programme info', [
     el('dl', {}, ...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]),
-      el('dt', { textContent: 'Links' }), el('dd', {}, ...linksFor(x, true).flatMap((a, i) => (i ? [' · ', a] : [a])))),
+      el('dt', { textContent: 'Source' }), el('dd', {}, outside(pageOf(x), PROVIDERS[x.p]))),
     x.p === 'y' && x === live?.item && mode === 'tuned' ? group('', 'For skipping an ad, captions or picture quality. Hands the mouse to YouTube for 20 seconds.', el('button', { type: 'button', textContent: 'Use YouTube controls', onclick: () => { closePanel(); player.wake(); } })) : null,
     group('', 'Hides it on this device only. Useful when a rating is wrong.', el('button', { type: 'button', textContent: 'Hide this video', onclick: () => { hidden.add(x.i); store.set('hidden', [...hidden]); closePanel(); rebuild(); tune(ch); } }),
       el('button', { type: 'button', textContent: `More ${sportOf(x).n}`, onclick: () => { const v = guide.items.filter((q) => main(q) && q.s === x.s && q.i !== x.i && !hidden.has(q.i) && allowed(q, filters, guide.sports)); if (v.length) { closePanel(); demand(v, sportOf(x).n); } else notice('That is all we have'); } }))]);
@@ -538,7 +558,7 @@ const keys = {
   demand: () => ($('panel').dataset.name === 'demand' ? closePanel() : search()),
   info: () => ($('panel').dataset.name === 'info' ? closePanel() : (mode === 'tuned' && $('osd').hidden) ? banner() : details()),
   chup: () => { step(1); syncRow(); }, chdown: () => { step(-1); syncRow(); },
-  volup: () => volume(1), voldown: () => volume(-1), mute: () => volume(0), skip, full,
+  volup: () => volume(1), voldown: () => volume(-1), mute: () => volume(0), skip, full, cc: caption,
 };
 function syncRow() { if (mode === 'guide') { sel = { row: channels.findIndex((c) => c.num === ch), slot: slotNow() }; windowStart = slotNow(); lastInput = now(); drawRows(); } }
 function press(k) {
@@ -555,6 +575,7 @@ $('keys').addEventListener('click', (e) => { const b = e.target.closest('button'
 addEventListener('blur', () => setTimeout(() => { if (mode === 'guide' && document.activeElement?.tagName === 'IFRAME') screen.focus({ preventScroll: true }); }, 0));
 $('big-power').addEventListener('click', power);
 $('now-full').addEventListener('click', full);
+$('now-cc').addEventListener('click', caption);
 $('ticker').addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); copyLink(); });
 addEventListener('hashchange', () => { const l = parseHash(location.hash); if (!l) return; if (mode === 'off') { pending = l; invite(); } else { closePanel(); openLink(l); } });
 document.addEventListener('visibilitychange', away);
@@ -592,7 +613,7 @@ document.addEventListener('keydown', (e) => {
   // In the guide, Enter always means the highlighted show, unless you tabbed to a button yourself.
   const onButton = /^(BUTTON|A)$/.test(e.target.tagName) && e.target.matches(':focus-visible');
   const k = e.key.toLowerCase();
-  const named = { p: 'power', g: 'guide', m: 'menu', s: 'demand', i: 'info', pageup: 'chup', pagedown: 'chdown', '+': 'volup', '=': 'volup', '-': 'voldown', x: 'mute', n: 'skip', f: 'full' }[k];
+  const named = { p: 'power', g: 'guide', m: 'menu', s: 'demand', i: 'info', pageup: 'chup', pagedown: 'chdown', '+': 'volup', '=': 'volup', '-': 'voldown', x: 'mute', n: 'skip', f: 'full', c: 'cc' }[k];
   if (named) { e.preventDefault(); press(named); return; }
   if (open || mode === 'off') return;
   if (/^\d$/.test(k)) { digit(k); return; }
@@ -634,13 +655,18 @@ function invite() {
 /* ---------- start ---------- */
 player = new Player($('mount'), {
   start: (item) => { failures = 0; if (item.p !== 'y') { snow(false); $('paused').hidden = true; } },    // YouTube says when through cover()
-  cover: (what) => { if (what === null && snowing && player.fromTop && mode === 'tuned') notice('YouTube would not join this one partway, so it starts from the top');
-    if (what !== 'static') snow(false); else if (!snowing) snow(true);
+  cover: (what) => { if (what !== 'static') snow(false); else if (!snowing) snow(true);
     mix(); $('paused').hidden = what !== 'pause' || mode !== 'tuned'; },
   covered: () => !!snowing || !$('paused').hidden,
   end: advance,
   fail: onFail,
+  refused: (offset) => {
+    live.refused = { offset, since: now() };
+    nowPlaying();
+    if (mode === 'tuned') notice('YouTube will only play the start of this here. The link under the picture opens it at the right point.');
+  },
 });
+player.setCaptions(captions);
 try {
   const r = await fetch('data/guide.json');
   if (!r.ok) throw new Error(r.status);

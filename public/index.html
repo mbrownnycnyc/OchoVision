@@ -36,7 +36,6 @@
         <div id="osd-ch"></div>
         <div id="osd-main"><div id="osd-title"></div><div id="osd-sub"></div><div id="osd-bar"><i></i></div></div>
         <div id="osd-side"><span id="osd-rate"></span><span id="osd-time"></span></div>
-        <div id="osd-links"></div>
       </div>
       <button id="paused" type="button" hidden>PAUSE &#10074;&#10074;<small>Click or press Space to carry on</small></button>
       <div id="bignum" hidden></div>
@@ -49,7 +48,6 @@
         <div class="logo"><b>8</b><span>THE OCHO</span></div>
         <button id="big-power" type="button">Turn on the TV</button>
         <p id="invite"></p>
-        <p>Sound on: there is elevator music.</p>
       </div>
       <button id="shrink" type="button">Exit full screen</button>
       <div id="glass" aria-hidden="true"></div>
@@ -59,6 +57,7 @@
   <section id="now" aria-label="Now playing" hidden>
     <a id="ticker" href="#"><span id="tape"><i></i><i aria-hidden="true"></i></span></a>
     <span id="now-links"></span>
+    <button id="now-cc" type="button" aria-pressed="false" aria-label="Closed captions">CC</button>
     <button id="now-full" type="button">Full screen</button>
   </section>
 
@@ -78,6 +77,8 @@
     </div>
     <div id="lamps" aria-hidden="true"><i id="lamp-lock" title="Parental lock"></i><i id="lamp-on" title="Power"></i></div>
   </section>
+
+  <footer id="about"><a href="https://github.com/mbrownnycnyc/OchoVision" target="_blank" rel="noopener">GitHub</a> · <span id="version">dev</span></footer>
 </main>
 <noscript>The Ocho needs JavaScript to draw its guide.</noscript>
 <script src="vendor/hls.light.min.js" defer></script>

@@ -3,7 +3,7 @@ name = "the-ocho"
 version = "1.0.0"
 description = "Obscure-sports cable guide built from r/theocho"
 requires-python = ">=3.11"
-dependencies = ["yt-dlp"]
+dependencies = ["yt-dlp==2026.12.12"]
 
 [dependency-groups]
 dev = ["playwright"]

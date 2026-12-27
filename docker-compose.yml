@@ -3,4 +3,8 @@ services:
     build: .
     image: the-ocho
     restart: unless-stopped
-    ports: ["${PORT:-8088}:80"]
+    ports: ["${PORT:-8088}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

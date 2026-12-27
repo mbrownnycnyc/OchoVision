@@ -18,7 +18,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import yt_dlp
-from common import RAW, ROOT, UA, load, media_id, post_media
+from common import RAW, ROOT, UA, load, media_id, open_https, post_media, valid
 
 URL = {"y": "https://www.youtube.com/watch?v={}", "v": "https://vk.com/video{}",
        "d": "https://www.dailymotion.com/video/{}", "m": "https://vimeo.com/{}",
@@ -60,11 +60,13 @@ def throttled():
 
 
 def path(m):
+    if not valid(*m):
+        raise ValueError(f"odd id: {m}")
     return RAW / "media" / m[0] / f"{m[1]}.json"
 
 
 def text(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30).read().decode()
+    return open_https(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30).read().decode()
 
 
 def check_reddit(vid):
@@ -179,6 +181,8 @@ def check_other(m):
 
 def known(m):
     """The cached verdict only; never touches the network."""
+    if not valid(*m):
+        return None
     f = path(m)
     return json.loads(f.read_text()) if f.exists() else None
 
@@ -221,7 +225,7 @@ def check_all(media):
 
 
 def check_once(media, label=""):
-    media = list(dict.fromkeys(media))
+    media = [m for m in dict.fromkeys(media) if valid(*m)]
     todo = [m for m in media if not (r := known(m)) or needs_short_check(m, r)]
     print(f"{label}{len(media)} videos, {len(todo)} to check", flush=True)
     red = [m for m in todo if m[0] in "ria"]
