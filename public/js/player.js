@@ -112,7 +112,9 @@ export class Player {
         if (at >= 1 && at < item.d - 1) {
           if (run.tries < 1 && (run.began || offset < 1)) { this.load(item, at, this.muted, mark && {}, { ...run, tries: run.tries + 1, began: true }); return; }
           if (!run.began) { this.on.refused(at); this.load(item, 0, this.muted, null, { ...run, top: true }); return; }
-          this.on.cut();
+          this.stop();
+          this.on.cut(at);
+          return;
         }
       }
       this.stop();
@@ -175,7 +177,7 @@ export class Player {
       this.mount.classList.add('handsoff');
       this.mount.append(div);
       this.yt = new YT.Player(div, {
-        host: 'https://www.youtube-nocookie.com',
+        host: 'https://www.youtube.com',
         videoId: item.v,
         playerVars: { autoplay: 1, controls: 0, fs: 0, disablekb: 1, start: at, rel: 0, playsinline: 1, iv_load_policy: 3, mute: this.muted ? 1 : 0, cc_load_policy: this.captions ? 1 : 0, origin: location.origin },
         events: {

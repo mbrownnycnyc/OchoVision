@@ -61,7 +61,7 @@ function mix() {
   // Elevator music plays over the guide, and quietly under clips that have no sound of their own.
   // It also covers for a YouTube clip while the satellite is up: that clip is already running, so it stays silent.
   const veiled = mode === 'tuned' && live?.item?.p === 'y' && !!snowing;
-  const bed = mode === 'guide' || veiled ? 0.9 : mode === 'tuned' && live?.item?.q ? 0.5 : 0;
+  const bed = mode === 'guide' || veiled || !$('handoff').hidden ? 0.9 : mode === 'tuned' && live?.item?.q ? 0.5 : 0;
   muzak?.setLevel(music ? loud * bed : 0);
   player.setAudio(loud, muted || mode !== 'tuned' || veiled);
 }
@@ -123,7 +123,7 @@ function inStep() {
   return n.item.i === live.item.i && Math.abs(player.position() - n.offset) < 5;
 }
 function play(item, offset) {
-  live.item = item; live.refused = null;
+  live.item = item; live.refused = null; endHandoff();
   const here = parseHash(location.hash);
   if (here && here.id !== item.i) history.replaceState(null, '', location.pathname + location.search);   // moved on from the linked clip
   nowPlaying();
@@ -136,6 +136,20 @@ function play(item, offset) {
   if (mode === 'tuned') banner();
   if (mode === 'guide') info();
 }
+/** YouTube cut a clip off: offer the rest of it on youtube.com, and move on if nobody takes it up. */
+let cutTimer;
+function handoff(at) {
+  if (mode !== 'tuned') { advance(); return; }
+  const box = $('handoff'), a = box.querySelector('a'), note = box.querySelector('small');
+  a.href = `${pageOf(live.item)}&t=${Math.floor(at)}s`;
+  a.textContent = `Continue from ${stamp(at)} on YouTube`;
+  note.textContent = 'The next clip starts in 15 seconds';
+  a.onclick = () => { clearTimeout(cutTimer); note.textContent = 'Press Skip for the next clip'; };
+  box.hidden = false;
+  snow(false); mix();
+  cutTimer = setTimeout(advance, 15000);
+}
+function endHandoff() { clearTimeout(cutTimer); $('handoff').hidden = true; }
 function advance() {
   if (!live) return;
   if (live.demand) {
@@ -181,8 +195,9 @@ function step(d) {
 
 /* ---------- modes ---------- */
 function setMode(m) {
-  const was = mode;
+  const was = mode, cut = !$('handoff').hidden;
   mode = m;
+  endHandoff();
   screen.classList.toggle('off', m === 'off');
   screen.classList.toggle('guiding', m === 'guide');
   screen.classList.toggle('tuned', m === 'tuned');
@@ -196,6 +211,7 @@ function setMode(m) {
     if (live?.parked) play(live.item, Math.min(live.item.d - 1, live.parked.offset + now() - live.parked.since));
     banner();
   }
+  if (cut && m === 'guide') advance();         // nothing is playing behind the card
   mix();
 }
 function power() {
@@ -660,7 +676,7 @@ player = new Player($('mount'), {
   covered: () => !!snowing || !$('paused').hidden,
   end: advance,
   fail: onFail,
-  cut: () => { if (mode === 'tuned') notice('YouTube stopped sending that clip. On to the next one.'); },
+  cut: handoff,
   refused: (offset) => {
     live.refused = { offset, since: now() };
     nowPlaying();

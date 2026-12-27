@@ -232,7 +232,9 @@ past the first 60 seconds, for every variant of the embed address, while youtube
 same second. A few loads out of about thirty were
 accepted, and those started within four seconds. The cause is not known. Reloading the player did not help in five tests.
 A clip that
-starts from 0 is cut off at the same point; the page asks once more and then moves to the next video.
+starts from 0 is cut off at the same point; the page asks once more, then offers the youtube.com
+link from that second and moves to the next video after 15 seconds. YouTube forbids showing youtube.com/watch pages
+inside another site (`X-Frame-Options`), so that link has to open YouTube itself.
 When joining partway, the page tries once, then plays the opening and offers the youtube.com link.
 
 **Captions.** The CC button controls YouTube only. Other embedded players do not let the page switch captions.
