@@ -1,0 +1,104 @@
+# Tests and security scans. Nothing here releases or deploys; that happens on GitLab.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"      # new advisories turn up without a commit
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: "3.13"}
+      - run: pip install -q yt-dlp==2026.12.12
+      - run: python -m unittest discover -s tests
+      - run: node --test tests/schedule.test.mjs
+
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read}
+    container: docker.io/semgrep/semgrep@sha256:5884bd496a9a72a5f30c6660970c19ee1925b2ef9df24b677ca579e8e2de6b8f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - run: >-
+          semgrep scan --metrics=off --error --exclude vendor
+          --config p/default --config p/owasp-top-ten --config p/javascript --config p/python --config p/dockerfile
+          --config p/secrets --config p/github-actions
+
+  secrets:
+    name: Secrets (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false, fetch-depth: 0}
+      - run: >-
+          docker run --rm -v "$PWD:/src:ro"
+          docker.io/zricethezav/gitleaks@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb
+          git /src --redact --no-banner
+
+  config:
+    name: Dependencies, container and workflow (Trivy, zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read}
+    env:
+      TRIVY: docker.io/aquasec/trivy@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c
+      ZIZMOR: ghcr.io/zizmorcore/zizmor@sha256:e308cf5848d9660e463ad07280f5bc009d4c4ea3a5ed4f851a1e1b72b5828248
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker run --rm -v "$PWD:/src:ro" "$TRIVY" fs --scanners vuln,misconfig,secret --exit-code 1 /src
+      - run: docker build -t ocho .
+      - run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY"
+          image --ignore-unfixed --severity HIGH,CRITICAL --exit-code 1 ocho
+      - run: docker run --rm -v "$PWD:/src:ro" "$ZIZMOR" --offline /src
+
+  dast:
+    name: DAST (ZAP baseline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build -t ocho .
+      - run: docker network create scan && docker run -d --name ocho --network scan --read-only --tmpfs /tmp ocho
+      - run: >-
+          docker run --rm --network scan -v "$PWD/.github:/zap/wrk:ro"
+          ghcr.io/zaproxy/zaproxy@sha256:5ca82326d46caeb263d64ace43af453219ba1c86375017d079b315680e24e2d7
+          zap-baseline.py -t http://ocho:8080 -c zap.conf
+
+  codeql:
+    name: SAST (CodeQL)
+    if: ${{ !github.event.repository.private }}      # GitHub offers it only for public repositories on this plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: {contents: read, security-events: write}
+    strategy:
+      matrix: {language: [javascript-typescript, python, actions]}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+        with: {languages: "${{ matrix.language }}", queries: security-extended}
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
