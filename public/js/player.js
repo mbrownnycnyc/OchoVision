@@ -13,11 +13,17 @@ function youtubeApi() {
   return ytReady;
 }
 
-const VEIL = 5200;                      // ms YouTube's own overlay takes to clear once a video is rolling
+// ms each player's own overlay takes to clear once a video is rolling. VK is timed by the video's own clock, because it
+// says "started" before a slow video moves; its figure here is only for when that clock stays silent.
+const VEIL = { y: 5200, v: 12000 };
+const VK_CLEAR = 1.3;                   // seconds of moving picture after which VK's controls are gone
+
+/** Players that say when their picture is clean. The TV keeps its satellite screen up, and them silent, until then. */
+export const veils = (item) => item.p in VEIL;
 
 const FRAMES = {
   d: (id, at, muted) => `https://geo.dailymotion.com/player.html?video=${id}&startTime=${at}&mute=${muted}&autoplay=true`,
-  v: (id, at) => { const [o, i] = id.split('_'); return `https://vkvideo.ru/video_ext.php?oid=${o}&id=${i}&hd=2&autoplay=1&t=${at}s`; },
+  v: (id, at) => { const [o, i] = id.split('_'); return `https://vkvideo.ru/video_ext.php?oid=${o}&id=${i}&hd=2&autoplay=1&js_api=1&t=${at}s`; },
   m: (id, at, muted) => `https://player.vimeo.com/video/${id}?autoplay=1&muted=${muted ? 1 : 0}#t=${at}s`,
   s: (id, at, muted) => `https://streamable.com/e/${id}?autoplay=1&muted=${muted ? 1 : 0}`,
   a: (id, at) => `https://archive.org/embed/${id}?autoplay=1&start=${at}`,
@@ -31,7 +37,7 @@ const FRAMES = {
 export const isNative = (x) => 'rwi'.includes(x.p) || (x.p === 'a' && !!x.f);
 
 /** Players with no way to start silently, so they must not run in the guide's preview window. */
-export const cannotMute = (item) => 'vat'.includes(item.p) && !isNative(item);
+export const cannotMute = (item) => 'at'.includes(item.p) && !isNative(item);
 
 export class Player {
   constructor(mount, on) {
@@ -50,7 +56,7 @@ export class Player {
     clearTimeout(this.endTimer);
     this.hls?.destroy(); this.hls = null;
     try { this.yt?.destroy(); } catch { /* already gone */ }
-    this.yt = null;
+    this.yt = null; this.vk = null;
     if (this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); this.video = null; }
     if (this.onMessage) { window.removeEventListener('message', this.onMessage); this.onMessage = null; }
     this.frame = null;
@@ -63,6 +69,7 @@ export class Player {
   position() {
     if (this.video) return this.video.currentTime;
     if (this.yt) return this.yt.getCurrentTime?.() || 0;
+    if (this.vk) return this.vk.time;
     return this.at + (Date.now() - this.since) / 1000;
   }
 
@@ -75,8 +82,9 @@ export class Player {
     }
     const waited = (Date.now() - this.since) / 1000 || 0;
     if (this.frame) return 0.9 * (1 - Math.exp(-waited / 3));
+    if (this.vk) return this.rolling ? 0.9 : 0.8 * (1 - Math.exp(-waited / 4));
     const s = this.yt?.getPlayerState?.();
-    if (s === 1) return 0.5 + 0.5 * Math.min(1, (Date.now() - (this.rolling || Date.now())) / VEIL);   // playing, veil still up
+    if (s === 1) return 0.5 + 0.5 * Math.min(1, (Date.now() - (this.rolling || Date.now())) / VEIL.y);   // playing, veil still up
     return s === 3 ? 0.45 : s === undefined ? 0.1 : 0.25;
   }
 
@@ -86,10 +94,10 @@ export class Player {
     this.caught = true;
     // Buffering for the jump costs a few seconds itself, so look once more.
     if (!again) { const t = this.token; setTimeout(() => { if (t === this.token) this.catchUp(true); }, 2500); }
-    if (again && (this.video?.paused || this.yt?.getPlayerState?.() === 2)) return;      // paused on purpose
+    if (again && (this.video?.paused || this.paused())) return;      // paused on purpose
     const due = Math.min(this.live.offset + (Date.now() - this.live.asked) / 1000, this.item.d - 1);
     if (Math.abs(this.position() - due) < 3) return;
-    if (this.video) this.video.currentTime = due; else if (this.yt) this.yt.seekTo(due, true);
+    if (this.video) this.video.currentTime = due; else if (this.yt) this.yt.seekTo(due, true); else this.vk?.send('seek', { time: due });
   }
 
   /** Plays an item from `offset` seconds; `live` keeps it in step with the schedule. A clip that has not started in 12 s counts as failed. */
@@ -102,6 +110,7 @@ export class Player {
     this.muted = muted;
     this.live = live && { offset, asked: Date.now(), ...live };
     this.caught = false;
+    this.rolling = 0;
     const mark = this.live;
     const fail = mine((error) => {
       // YouTube's server refuses most loads of its embedded player anything past the first minute. A load it accepts
@@ -128,6 +137,7 @@ export class Player {
     this.at = at; this.since = Date.now();
     if (isNative(item)) this.native(item, at, start, end, fail);
     else if (item.p === 'y') this.youtube(item, at, start, end, fail, mine);
+    else if (item.p === 'v') this.vkvideo(item, at, start, end, fail, mine);
     else this.embed(item, at, start, end);
   }
 
@@ -194,14 +204,53 @@ export class Player {
     })();
   }
 
-  embed(item, at, start, end) {
-    // These players do not report back reliably, so the clock decides when they are done.
+  /** VK's player, through the messages of its published interface (vk.com/js/api/videoplayer.js). */
+  vkvideo(item, at, start, end, fail, mine) {
+    const f = this.iframe(item, at);
+    const send = (method, more) => f.contentWindow?.postMessage({ method, ...more }, 'https://vkvideo.ru');
+    const vk = this.vk = { send, time: at, from: at, state: '', ready: false };
+    this.mount.classList.add('handsoff');                   // its controls appear when the mouse does
+    this.onMessage = mine((e) => {
+      if (e.source !== f.contentWindow || e.origin !== 'https://vkvideo.ru' || !e.data?.event) return;
+      const { event, time, duration } = e.data;
+      if (vk.state && typeof time === 'number') {
+        if (event !== 'timeupdate' || Math.abs(time - vk.time) > 1) vk.from = time;      // a jump: count afresh
+        vk.time = time;
+        if (vk.state === 'playing' && event === 'timeupdate' && time - vk.from >= VK_CLEAR && this.on.covered()) { clearTimeout(this.coverTimer); this.on.cover(null); }
+      }
+      // At the end VK counts down to a video of its own choosing instead of reporting the end, so leave just before.
+      if (vk.state && (event === 'inited' || (event === 'timeupdate' && duration > 1 && time >= duration - 0.4))) { end(); return; }
+      if (event === 'inited') { vk.ready = true; this.apply(); }
+      else if (event === 'started' || event === 'resumed') { vk.state = 'playing'; vk.from = vk.time; this.apply(); this.curtain(1); start(); }
+      else if (event === 'paused') { vk.state = 'paused'; this.curtain(2); }
+      else if (event === 'ended') end();
+      else if (event === 'error') fail(true);
+      else if (event === 'adStarted') { clearTimeout(this.watchdog); this.wake(null); }      // an ad has to be seen, and skippable
+      else if (event === 'adCompleted') { this.mount.classList.remove('awake'); this.on.cover('static'); this.watchdog = setTimeout(fail, 25000); if (vk.state === 'playing') this.curtain(1); }
+      else if (event === 'autoplaySoundProhibited') {
+        const again = mine(() => this.apply());
+        window.addEventListener('pointerdown', again, { once: true });
+        window.addEventListener('keydown', again, { once: true });
+      }
+    });
+    window.addEventListener('message', this.onMessage);
+    f.addEventListener('load', () => send('init'));
+    this.mount.append(f);
+  }
+
+  iframe(item, at) {
     const f = document.createElement('iframe');
     f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     f.title = item.t;
     f.sandbox = 'allow-scripts allow-same-origin allow-popups allow-presentation';   // no redirecting our page
     f.src = FRAMES[item.p](item.v, at, this.muted);
+    return f;
+  }
+
+  embed(item, at, start, end) {
+    // These players do not report back reliably, so the clock decides when they are done.
+    const f = this.iframe(item, at);
     if (item.p === 'n') this.niconico(f, start, end); else f.addEventListener('load', start, { once: true });
     this.frame = f;
     this.mount.append(f);
@@ -224,13 +273,13 @@ export class Player {
   }
 
   /** YouTube lays its title and logo over the picture while it loads, stalls or is paused, and for about
-   *  five seconds after. No setting stops that, so ask the TV to show static or a pause card meanwhile. */
+   *  five seconds after. VK does the same with its controls for about a second. No setting stops that, so ask the TV to show static or a pause card meanwhile. */
   curtain(state) {
     if (this.blinking || this.mount.classList.contains('awake')) return;
     clearTimeout(this.coverTimer); clearTimeout(this.stall);
     const token = this.token;
     const later = (ms, what) => { this.coverTimer = setTimeout(() => { if (token === this.token) this.on.cover(what); }, ms); };
-    if (state === 1) { if (this.on.covered()) { this.on.cover('static'); this.rolling = Date.now(); later(VEIL, null); } }
+    if (state === 1) { if (this.on.covered()) { this.on.cover('static'); this.rolling = Date.now(); later(VEIL[this.item.p], null); } }
     else if (state === 2) this.on.cover('pause');
     else if (state === 3) { later(400, 'static'); this.stall = setTimeout(() => { if (token === this.token) this.giveUp(); }, 6000); }
   }
@@ -247,23 +296,24 @@ export class Player {
     this.yt.setOption('captions', 'track', { languageCode: (tracks.find((t) => t.languageCode?.startsWith(mine)) || tracks[0]).languageCode });
   }
 
-  paused() { return this.video ? this.video.paused && !this.video.ended : this.yt?.getPlayerState?.() === 2; }
+  paused() { return this.video ? this.video.paused && !this.video.ended : this.vk ? this.vk.state === 'paused' : this.yt?.getPlayerState?.() === 2; }
 
   /** Pause or carry on. False if this source's player takes no orders. */
   toggle() {
     const p = this.paused();
     if (this.video) { if (p) { this.video.play(); this.on.cover(null); } else { this.video.pause(); this.on.cover('pause'); } return true; }
+    if (this.vk) { if (this.vk.state) this.vk.send(p ? 'play' : 'pause'); return !!this.vk.state; }
     if (!this.yt?.pauseVideo) return false;
     if (p) this.yt.playVideo(); else this.yt.pauseVideo();
     return true;
   }
 
-  /** Hands the mouse to YouTube's own player for a while: ads, captions, quality. */
+  /** Hands the mouse to the player itself for a while, or until told otherwise: ads, captions, quality. */
   wake(ms = 20000) {
     clearTimeout(this.coverTimer); this.on.cover(null);
     this.mount.classList.add('awake');
     clearTimeout(this.wakeTimer);
-    this.wakeTimer = setTimeout(() => this.mount.classList.remove('awake'), ms);
+    if (ms) this.wakeTimer = setTimeout(() => this.mount.classList.remove('awake'), ms);
   }
 
   /** Firefox pops out whatever is playing the instant its tab is hidden, so be paused for that instant. */
@@ -287,6 +337,7 @@ export class Player {
 
   apply() {
     if (this.video) { this.video.volume = this.volume; this.video.muted = this.muted; }
+    if (this.vk?.ready) { this.vk.send('set_volume', { volume: this.volume }); this.vk.send(this.muted ? 'mute' : 'unmute'); }
     if (this.yt?.setVolume) {
       this.yt.setVolume(this.volume * 100);
       if (this.muted) this.yt.mute(); else this.yt.unMute();
