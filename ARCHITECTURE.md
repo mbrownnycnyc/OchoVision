@@ -224,7 +224,7 @@ sequenceDiagram
 Two viewers with the same filters and the same `guide.json` see the same programme without a server.
 
 **VK Video.** `player.js` controls VK's player with the messages of its published interface. It follows the YouTube path
-above, but the satellite clears 1.5 s after playback starts. During an ad the mouse goes to VK's player so the ad can be
+above, but the satellite clears once the video has moved 1.3 s. During an ad the mouse goes to VK's player so the ad can be
 skipped. VK does not report the end of a video before starting another, so the page moves on when 0.4 s are left.
 
 **Muted until visible.** YouTube and VK videos load muted behind the satellite animation. The music plays meanwhile. YouTube

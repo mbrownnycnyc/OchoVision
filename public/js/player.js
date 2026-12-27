@@ -13,8 +13,10 @@ function youtubeApi() {
   return ytReady;
 }
 
-// ms each player's own overlay takes to clear once a video is rolling
-const VEIL = { y: 5200, v: 1500 };
+// ms each player's own overlay takes to clear once a video is rolling. VK is timed by the video's own clock, because it
+// says "started" before a slow video moves; its figure here is only for when that clock stays silent.
+const VEIL = { y: 5200, v: 12000 };
+const VK_CLEAR = 1.3;                   // seconds of moving picture after which VK's controls are gone
 
 /** Players that say when their picture is clean. The TV keeps its satellite screen up, and them silent, until then. */
 export const veils = (item) => item.p in VEIL;
@@ -206,16 +208,20 @@ export class Player {
   vkvideo(item, at, start, end, fail, mine) {
     const f = this.iframe(item, at);
     const send = (method, more) => f.contentWindow?.postMessage({ method, ...more }, 'https://vkvideo.ru');
-    const vk = this.vk = { send, time: at, state: '', ready: false };
+    const vk = this.vk = { send, time: at, from: at, state: '', ready: false };
     this.mount.classList.add('handsoff');                   // its controls appear when the mouse does
     this.onMessage = mine((e) => {
       if (e.source !== f.contentWindow || e.origin !== 'https://vkvideo.ru' || !e.data?.event) return;
       const { event, time, duration } = e.data;
-      if (vk.state && typeof time === 'number') vk.time = time;
+      if (vk.state && typeof time === 'number') {
+        if (event !== 'timeupdate' || Math.abs(time - vk.time) > 1) vk.from = time;      // a jump: count afresh
+        vk.time = time;
+        if (vk.state === 'playing' && event === 'timeupdate' && time - vk.from >= VK_CLEAR && this.on.covered()) { clearTimeout(this.coverTimer); this.on.cover(null); }
+      }
       // At the end VK counts down to a video of its own choosing instead of reporting the end, so leave just before.
       if (vk.state && (event === 'inited' || (event === 'timeupdate' && duration > 1 && time >= duration - 0.4))) { end(); return; }
       if (event === 'inited') { vk.ready = true; this.apply(); }
-      else if (event === 'started' || event === 'resumed') { vk.state = 'playing'; this.apply(); this.curtain(1); start(); }
+      else if (event === 'started' || event === 'resumed') { vk.state = 'playing'; vk.from = vk.time; this.apply(); this.curtain(1); start(); }
       else if (event === 'paused') { vk.state = 'paused'; this.curtain(2); }
       else if (event === 'ended') end();
       else if (event === 'error') fail(true);
