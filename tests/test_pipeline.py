@@ -128,6 +128,18 @@ class Headers(unittest.TestCase):
         pages.pop("Strict-Transport-Security")          # the container speaks plain http behind a proxy
         self.assertEqual(pages, nginx)
 
+    def test_only_the_sites_in_the_guide_may_be_framed(self):
+        import json
+        from build import frame_src
+        from common import ROOT
+        text = (ROOT / "public/_headers").read_text()
+        items = json.loads((ROOT / "public/data/guide.json").read_text())["items"]
+        self.assertEqual(re.search(r"frame-src [^;]+", text)[0], frame_src(items))
+        self.assertLess(max(map(len, text.splitlines())), 2000)         # Cloudflare Pages drops longer header lines
+        player = (ROOT / "public/js/player.js").read_text()
+        for host in set(re.findall(r"=> `https://([\w.-]+)/|return `https://([\w.-]+)/", player)):
+            self.assertIn("https://" + "".join(host), frame_src(items).split())
+
 
 class Throttling(unittest.TestCase):
     def test_blank_reply_is_not_a_verdict(self):

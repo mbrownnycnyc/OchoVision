@@ -44,7 +44,7 @@ All checks must pass and a maintainer must approve. A ruleset on `main` enforces
 - Never commit secrets, cookies, tokens or personal data. If you do, tell the maintainer at once and revoke the secret. Deleting the commit is not enough.
 - Treat titles, IDs and everything else from other sites as hostile. Use `textContent`, never `innerHTML`. Check IDs with `valid()` in `pipeline/common.py`.
 - Pin GitHub Actions to a commit and container images to a digest.
-- Changes to the Content Security Policy go in both `public/_headers` and `deploy/nginx.conf`, with the reason in the pull request.
+- Changes to the Content Security Policy go in both `public/_headers` and `deploy/nginx.conf`, with the reason in the pull request. `pipeline/build.py` writes the `frame-src` list; for a new video site, add its host to `PLAYERS` there.
 - Do not silence a scanner without writing the reason next to the exception.
 
 ## Requests to other sites

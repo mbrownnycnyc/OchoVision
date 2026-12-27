@@ -10,6 +10,7 @@ Method: reading the code, plus Semgrep, Gitleaks, Trivy, zizmor and an OWASP ZAP
 | A03 Injection | Titles are inserted as text. No `innerHTML`, `eval` or shell commands built from input | No change needed |
 | A04 Design | The parental PIN is stored in the browser and can be read or cleared there | Accepted: documented as a speed bump |
 | A05 Misconfiguration | No Content Security Policy or framing protection | Fixed in `public/_headers` and `deploy/nginx.conf` |
+| A05 Misconfiguration | The policy let the page embed any HTTPS site | Fixed: `build.py` lists only the sites in the guide, and a test checks it |
 | A05 Misconfiguration | The container ran as root with a writable file system | Fixed: unprivileged user; Compose adds read-only files and no capabilities |
 | A06 Components | The nginx base image had known critical and high vulnerabilities | Fixed: current image, plus Alpine updates at build time |
 | A07 Authentication | No accounts or sessions | Not applicable |
@@ -19,7 +20,7 @@ Method: reading the code, plus Semgrep, Gitleaks, Trivy, zizmor and an OWASP ZAP
 
 ## Accepted risks
 
-- `frame-src https:` allows a frame from any HTTPS site, because PeerTube videos live on many independent hosts. Those frames are sandboxed and cannot navigate the page. Scripts are still limited to this site and YouTube.
+- Some allowed frames are small independent PeerTube hosts. Those frames are sandboxed and cannot navigate the page.
 - YouTube's player script runs in the page. YouTube changes it without notice, so its content cannot be pinned.
 - YouTube's own frame is not sandboxed, because its script creates it.
 - `hls.js` is a vendored copy (1.6.13), which Dependabot does not track. Check its releases by hand.
