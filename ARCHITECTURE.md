@@ -223,7 +223,11 @@ sequenceDiagram
 **The schedule is computed.** `schedule.js` seeds a random generator with the channel, the week and the filters.
 Two viewers with the same filters and the same `guide.json` see the same programme without a server.
 
-**Muted until visible.** YouTube videos load muted behind the satellite animation. The music plays meanwhile. YouTube
+**VK Video.** `player.js` controls VK's player with the messages of its published interface. It follows the YouTube path
+above, but the satellite clears 1.5 s after playback starts. During an ad the mouse goes to VK's player so the ad can be
+skipped. VK does not report the end of a video before starting another, so the page moves on when 0.4 s are left.
+
+**Muted until visible.** YouTube and VK videos load muted behind the satellite animation. The music plays meanwhile. YouTube
 draws its title over the first five seconds of playback, and the animation covers that.
 
 **YouTube start times.** The page passes the offset as `start`, the embedded player's equivalent of `t` in a

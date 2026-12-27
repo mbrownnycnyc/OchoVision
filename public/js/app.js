@@ -1,6 +1,6 @@
 import { Schedule, SLOT, main } from './schedule.js';
 import { RATINGS, PROVIDERS, LENGTHS, defaults, allowed, onChannel } from './filters.js';
-import { Player, cannotMute, isNative } from './player.js';
+import { Player, cannotMute, isNative, veils } from './player.js';
 import { permaHash, parseHash } from './links.js';
 import { satellite } from './satellite.js';
 import { Muzak } from './muzak.js';
@@ -59,8 +59,8 @@ function startAudio() {
 function mix() {
   const loud = muted ? 0 : vol / 10;
   // Elevator music plays over the guide, and quietly under clips that have no sound of their own.
-  // It also covers for a YouTube clip while the satellite is up: that clip is already running, so it stays silent.
-  const veiled = mode === 'tuned' && live?.item?.p === 'y' && !!snowing;
+  // It also covers for a YouTube or VK clip while the satellite is up: that clip is already running, so it stays silent.
+  const veiled = mode === 'tuned' && !!live?.item && veils(live.item) && !!snowing;
   const bed = mode === 'guide' || veiled || !$('handoff').hidden ? 0.9 : mode === 'tuned' && live?.item?.q ? 0.5 : 0;
   muzak?.setLevel(music ? loud * bed : 0);
   player.setAudio(loud, muted || mode !== 'tuned' || veiled);
@@ -131,7 +131,7 @@ function play(item, offset) {
   snow(true);
   screen.classList.toggle('native', isNative(item));
   live.parked = mode === 'guide' && cannotMute(item) ? { offset, since: now() } : null;
-  if (live.parked) player.stop(); else player.load(item, offset, muted || mode !== 'tuned' || item.p === 'y', !live.demand && offset > 0 ? {} : null);
+  if (live.parked) player.stop(); else player.load(item, offset, muted || mode !== 'tuned' || veils(item), !live.demand && offset > 0 ? {} : null);
   mix();
   if (mode === 'tuned') banner();
   if (mode === 'guide') info();
@@ -670,7 +670,7 @@ function invite() {
 
 /* ---------- start ---------- */
 player = new Player($('mount'), {
-  start: (item) => { failures = 0; if (item.p !== 'y') { snow(false); $('paused').hidden = true; } },    // YouTube says when through cover()
+  start: (item) => { failures = 0; if (!veils(item)) { snow(false); $('paused').hidden = true; } },    // the others say when through cover()
   cover: (what) => { if (what !== 'static') snow(false); else if (!snowing) snow(true);
     mix(); $('paused').hidden = what !== 'pause' || mode !== 'tuned'; },
   covered: () => !!snowing || !$('paused').hidden,
