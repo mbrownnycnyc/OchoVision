@@ -6,7 +6,7 @@ These rules apply to people and to coding agents. Rules for agents are at the en
 
 - Open an issue first for a new feature, a new video site or a change to the ratings. Small fixes can go straight to a pull request.
 - Read [ARCHITECTURE.md](ARCHITECTURE.md). It says where things are.
-- Report a security problem privately to the repository owner, not in an issue.
+- Report a security problem as described in the [security policy](.github/SECURITY.md), not in an issue.
 
 ## Making a change
 
@@ -23,7 +23,7 @@ These rules apply to people and to coding agents. Rules for agents are at the en
 4. If you changed the page, try it in Firefox and a Chromium browser with `python3 -m http.server 8080 -d public`. Say in the pull request what you tried.
 5. Open the pull request. State what changed, why, and what you did not test.
 
-All checks must pass and a maintainer must approve. Releases run on the maintainer's GitLab, not from GitHub. Merged changes appear on the site after the next release.
+All checks must pass and a maintainer must approve. A ruleset on `main` enforces this and blocks direct pushes, force pushes and deletion; `.github/rulesets/main.json` is a copy of it. Releases run on the maintainer's GitLab, not from GitHub. Merged changes appear on the site after the next release.
 
 ## Code
 
