@@ -65,7 +65,7 @@ function mix() {
   muzak?.setLevel(music ? loud * bed : 0);
   player.setAudio(loud, muted || mode !== 'tuned' || veiled);
 }
-function hiss(seconds = 0.25) {
+function hiss(seconds) {
   if (!audio || muted) return;
   const b = audio.createBuffer(1, audio.sampleRate * seconds, audio.sampleRate);
   const d = b.getChannelData(0);
@@ -76,23 +76,25 @@ function hiss(seconds = 0.25) {
 /* ---------- static ---------- */
 const noise = $('static').getContext('2d');
 let snowing = 0;
-const STATIC_MS = 300;                  // a burst of static, then the satellite until there is a picture
+const STATIC_MS = 300;                  // the satellite until there is a picture, then a burst of static as it arrives
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function snow(on) {
   const c = noise.canvas;
   c.classList.toggle('on', on);
+  clearTimeout(snow.out); snow.out = 0;
   if (!on) { cancelAnimationFrame(snowing); snowing = 0; return; }
-  snow.begun = performance.now();         // a new clip starts over, even if we were already waiting
-  snow.ready = 0;
+  snow.ready = 0;                         // a new clip starts over, even if we were already waiting
   if (snowing) return;
   snowing = 1;                            // counts as on from this moment, before the first frame
+  noise.fillStyle = '#050a30'; noise.fillRect(0, 0, c.width, c.height);      // not the last clip's static
   let phase = 0, last = performance.now();
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = calm.matches;
   const frame = (t) => {
     snowing = requestAnimationFrame(frame);
     const dt = Math.min(0.1, Math.max(0, t - last) / 1000); last = t;
     const w = Math.max(120, Math.round(240 * (c.clientWidth / c.clientHeight || 1.5)));
     if (c.width !== w || c.height !== 240) { c.width = w; c.height = 240; }
-    if (t - snow.begun < STATIC_MS) {
+    if (snow.out) {
       const img = noise.createImageData(w, 240), px = new Uint32Array(img.data.buffer);
       for (let i = 0; i < px.length; i++) { const v = (Math.random() * 200) | 0; px[i] = 0xff000000 | (v << 16) | (v << 8) | v; }
       noise.putImageData(img, 0, 0);
@@ -104,16 +106,23 @@ function snow(on) {
   };
   snowing = requestAnimationFrame(frame);
 }
+/** The picture is ready: a burst of static, then show it. */
+function reveal() {
+  if (!snowing || snow.out) return;
+  const done = () => { snow(false); mix(); };
+  if (calm.matches) { done(); return; }
+  if (mode === 'tuned') hiss(STATIC_MS / 1000);
+  snow.out = setTimeout(done, STATIC_MS);
+}
 
 /* ---------- tuning ---------- */
-function tune(num, { quiet = false } = {}) {
+function tune(num) {
   if (!channel(num)) { notice(`Channel ${num} is not in your lineup`); return; }
   ch = num; store.set('ch', ch); failures = 0;
   const n = schedule.now(ch, now());
   live = { program: n.program, index: n.index, demand: false };
   play(n.item, n.offset);
   led(String(ch).padStart(2, '0'));
-  if (!quiet) hiss();
 }
 /** Picking a show in the guide joins it where the clock says it is, even if you are already on that channel. */
 function inStep() {
@@ -163,7 +172,7 @@ function advance() {
   const next = live.program.items[live.index + 1];
   if (next && now() < end - 5 && !dead.has(next.item.i)) { live.index += 1; play(next.item, 0); return; }
   if (next && now() < end - 5) { live.index += 1; advance(); return; }
-  tune(ch, { quiet: true });
+  tune(ch);
 }
 function onFail(item) {
   dead.add(item.i);
@@ -223,7 +232,7 @@ function power() {
   screen.classList.add('warm');
   setTimeout(() => screen.classList.remove('warm'), 600);
   setMode('guide');
-  if (channels.length) tune(ch, { quiet: true });
+  if (channels.length) tune(ch);
   if (pending) { const link = pending; pending = null; openLink(link); }
   screen.focus({ preventScroll: true });
 }
@@ -436,7 +445,7 @@ function move(dr, dc) {
 function choose() {
   const s = selected();
   if (!s?.p) return;
-  if (slotNow() >= s.p.abs && slotNow() < s.p.abs + s.p.slots) { if (s.c.num !== ch || !inStep()) tune(s.c.num, { quiet: s.c.num === ch }); setMode('tuned'); }
+  if (slotNow() >= s.p.abs && slotNow() < s.p.abs + s.p.slots) { if (s.c.num !== ch || !inStep()) tune(s.c.num); setMode('tuned'); }
   else { ch = s.c.num; demand([...new Set(s.p.items.map((x) => x.item))], s.p.title); notice(`Not on until ${clock(s.p.abs * SLOT)}. Playing it from tape.`); }
 }
 
@@ -487,7 +496,7 @@ function apply(patch) {
   store.set('filters', filters);
   const n = rebuild();
   menu();
-  if (n && mode !== 'off') tune(ch, { quiet: true });
+  if (n && mode !== 'off') tune(ch);
 }
 function menu() {
   const keep = $('panel').dataset.name === 'menu' ? $('panel').querySelector('.body').scrollTop : 0;
@@ -569,7 +578,7 @@ function details() {
 /* ---------- input ---------- */
 const keys = {
   power,
-  guide: () => { closePanel(); if (mode === 'guide') { if (live) setMode('tuned'); } else { if (live?.demand) tune(ch, { quiet: true }); setMode('guide'); led(String(ch).padStart(2, '0')); } },
+  guide: () => { closePanel(); if (mode === 'guide') { if (live) setMode('tuned'); } else { if (live?.demand) tune(ch); setMode('guide'); led(String(ch).padStart(2, '0')); } },
   menu: () => ($('panel').dataset.name === 'menu' ? closePanel() : menu()),
   demand: () => ($('panel').dataset.name === 'demand' ? closePanel() : search()),
   info: () => ($('panel').dataset.name === 'info' ? closePanel() : (mode === 'tuned' && $('osd').hidden) ? banner() : details()),
@@ -670,8 +679,8 @@ function invite() {
 
 /* ---------- start ---------- */
 player = new Player($('mount'), {
-  start: (item) => { failures = 0; if (!veils(item)) { snow(false); $('paused').hidden = true; } },    // the others say when through cover()
-  cover: (what) => { if (what !== 'static') snow(false); else if (!snowing) snow(true);
+  start: (item) => { failures = 0; if (!veils(item)) { reveal(); $('paused').hidden = true; } },    // the others say when through cover()
+  cover: (what) => { if (what === 'pause') snow(false); else if (!what) reveal(); else if (!snowing) snow(true);
     mix(); $('paused').hidden = what !== 'pause' || mode !== 'tuned'; },
   covered: () => !!snowing || !$('paused').hidden,
   end: advance,

@@ -184,7 +184,7 @@ sequenceDiagram
   else Programme is later
     A->>A: demand(): play its videos from the start, with a notice
   end
-  A->>A: Ticker, CC state, 300 ms of static, then satellite
+  A->>A: Ticker, CC state, satellite animation
   A->>P: load(video, offset, muted, live)
   P->>P: Stop the previous player, start a watchdog timer
   A->>A: setMode(tuned), show banner, mix(): set sound levels
@@ -226,6 +226,9 @@ Two viewers with the same filters and the same `guide.json` see the same program
 **VK Video.** `player.js` controls VK's player with the messages of its published interface. It follows the YouTube path
 above, but the satellite clears once the video has moved 1.3 s. During an ad the mouse goes to VK's player so the ad can be
 skipped. VK does not report the end of a video before starting another, so the page moves on when 0.4 s are left.
+
+**Static.** "Remove satellite" in the diagram means 300 ms of static, then the picture. It is skipped for people who ask
+their system for reduced motion.
 
 **Muted until visible.** YouTube and VK videos load muted behind the satellite animation. The music plays meanwhile. YouTube
 draws its title over the first five seconds of playback, and the animation covers that.
