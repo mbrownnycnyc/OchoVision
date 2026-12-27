@@ -91,6 +91,11 @@ Posts removed by moderators or deleted by their author, spam, reposts, dead link
 YouTube Shorts only air inside clip reels: never as a programme, in a sport's own half hour, or in search.
 No video is copied: everything streams from where it was published.
 
+## License
+
+[WTFPL](LICENSE). It covers this project's own code. The library and fonts below keep their own licenses, and the videos
+belong to whoever published them.
+
 ## Credits
 
 [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0), [VT323](https://fonts.google.com/specimen/VT323) and
