@@ -99,7 +99,8 @@ belong to whoever published them.
 ## Credits
 
 [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0), [VT323](https://fonts.google.com/specimen/VT323) and
-[DSEG](https://github.com/keshikan/DSEG) fonts (SIL OFL 1.1). The music is generated in the browser by
+[DSEG](https://github.com/keshikan/DSEG) fonts (SIL OFL 1.1; license texts in `public/fonts/`). VT323 is cut down to the
+characters the page uses; DSEG7 Classic Bold is the unmodified v0.46 file. The music is generated in the browser by
 `public/js/muzak.js`. Not affiliated with ESPN or Reddit.
 
 YouTube limits a busy address, and that can also spoil viewing from the same network. Set `OCHO_NIGHT=1-7` to make
