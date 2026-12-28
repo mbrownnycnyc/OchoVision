@@ -156,6 +156,14 @@ class Bilibili(unittest.TestCase):
             verify.text = real
 
 
+class Sound(unittest.TestCase):
+    def test_hls_build_can_play_separate_sound_tracks(self):
+        root = Path(__file__).resolve().parent.parent / "public"
+        src = re.search(r'src="(vendor/hls[^"]+)"', (root / "index.html").read_text())[1]
+        self.assertNotIn("light", src)          # Reddit keeps sound apart from the picture; the light build ignores it
+        self.assertTrue((root / src).exists())
+
+
 class Throttling(unittest.TestCase):
     def test_blank_reply_is_not_a_verdict(self):
         import verify

@@ -59,7 +59,7 @@ function startAudio() {
 function mix() {
   const loud = muted ? 0 : vol / 10;
   // Elevator music plays over the guide, and quietly under clips that have no sound of their own.
-  // It also covers for a YouTube or VK clip while the satellite is up: that clip is already running, so it stays silent.
+  // It also covers for a YouTube, VK or PeerTube clip while the satellite is up: that clip is already running, so it stays silent.
   const veiled = mode === 'tuned' && !!live?.item && veils(live.item) && !!snowing;
   const bed = mode === 'guide' || veiled || !$('handoff').hidden ? 0.9 : mode === 'tuned' && live?.item?.q ? 0.5 : 0;
   muzak?.setLevel(music ? loud * bed : 0);
