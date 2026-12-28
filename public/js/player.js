@@ -14,11 +14,12 @@ function youtubeApi() {
 }
 
 // ms each player's own overlay takes to clear once a video is rolling. VK is timed by the video's own clock, because it
-// says "started" before a slow video moves; its figure here is only for when that clock stays silent.
-const VEIL = { y: 5200, v: 12000 };
+// says "started" before a slow video moves, and so is PeerTube; their figures here are only for when that clock stays silent.
+const VEIL = { y: 5200, v: 12000, p: 30000 };
 // Bilibili's player tells the page nothing. Its pictures appeared 0.8 to 4 s after its page had loaded, mostly near 2.
 const BILI = { shown: 5000, lag: 2000 };
 const VK_CLEAR = 1.3;                   // seconds of moving picture after which VK's controls are gone
+const PT_CLEAR = 0.4;                   // PeerTube shows none, so this only makes sure that the picture moves
 
 /** Players that say when their picture is clean. The TV keeps its satellite screen up, and them silent, until then. */
 export const veils = (item) => item.p in VEIL;
@@ -31,7 +32,7 @@ const FRAMES = {
   a: (id, at) => `https://archive.org/embed/${id}?autoplay=1&start=${at}`,
   b: (id, at, muted) => `https://player.bilibili.com/player.html?bvid=${id}&autoplay=1&danmaku=0&muted=${muted ? 1 : 0}&t=${at}`,
   n: (id, at) => `https://embed.nicovideo.jp/watch/${id}?jsapi=1&playerId=1&from=${at}`,
-  p: (id, at, muted) => { const [host, v] = id.split('/'); return `https://${host}/videos/embed/${v}?autoplay=1&muted=${muted ? 1 : 0}&start=${at}s&warningTitle=0`; },
+  p: (id, at) => { const [host, v] = id.split('/'); return `https://${host}/videos/embed/${v}?autoplay=1&muted=0&start=${at}s&api=1&controls=0&controlBar=0&title=0&warningTitle=0&peertubeLink=0`; },
   t: (id, at) => `https://rutube.ru/play/embed/${id}?t=${at}`,
 };
 
@@ -134,12 +135,13 @@ export class Player {
     this.giveUp = fail;
     const start = mine(() => { clearTimeout(this.watchdog); this.catchUp(); this.on.start(item); });
     const end = mine(() => this.on.end(item));
-    this.watchdog = setTimeout(fail, 'va'.includes(item.p) ? 25000 : item.p === 'y' && offset >= 1 ? 5000 : 12000);     // VK and archive.org are slow starters
+    this.watchdog = setTimeout(fail, 'vap'.includes(item.p) ? 25000 : item.p === 'y' && offset >= 1 ? 5000 : 12000);     // slow starters
     const at = Math.floor(offset);
     this.at = at; this.since = Date.now();
     if (isNative(item)) this.native(item, at, start, end, fail);
     else if (item.p === 'y') this.youtube(item, at, start, end, fail, mine);
     else if (item.p === 'v') this.vkvideo(item, at, start, end, fail, mine);
+    else if (item.p === 'p') this.peertube(item, at, start, end, mine);
     else this.embed(item, at, start, end);
   }
 
@@ -216,9 +218,7 @@ export class Player {
       if (e.source !== f.contentWindow || e.origin !== 'https://vkvideo.ru' || !e.data?.event) return;
       const { event, time, duration } = e.data;
       if (vk.state && typeof time === 'number') {
-        if (event !== 'timeupdate' || Math.abs(time - vk.time) > 1) vk.from = time;      // a jump: count afresh
-        vk.time = time;
-        if (vk.state === 'playing' && event === 'timeupdate' && time - vk.from >= VK_CLEAR && this.on.covered()) { clearTimeout(this.coverTimer); this.on.cover(null); }
+        this.moved(time, event === 'timeupdate', VK_CLEAR);
       }
       // At the end VK counts down to a video of its own choosing instead of reporting the end, so leave just before.
       if (vk.state && (event === 'inited' || (event === 'timeupdate' && duration > 1 && time >= duration - 0.4))) { end(); return; }
@@ -238,6 +238,51 @@ export class Player {
     window.addEventListener('message', this.onMessage);
     f.addEventListener('load', () => send('init'));
     this.mount.append(f);
+  }
+
+  /** PeerTube's player, through its published embed API. Its messages are those of the jschannel library, as JSON text. */
+  peertube(item, at, start, end, mine) {
+    const f = this.iframe(item, at);
+    const host = new URL(f.src).origin;
+    let id = 0;
+    const post = (method, params) => f.contentWindow?.postMessage(JSON.stringify({ id: ++id, method: `peertube::${method}`, params }), host);
+    // Answers to the same orders as VK's player. It has no mute, only a volume.
+    const send = (method, more) => {
+      if (method === 'seek') post('seek', more.time);
+      else if (method === 'play' || method === 'pause') post(method);
+      else if (method === 'set_volume') post('setVolume', this.muted ? 0 : more.volume);
+    };
+    const pt = this.vk = { send, time: at, from: at, state: '', ready: false };
+    this.mount.classList.add('handsoff');
+    this.onMessage = mine((e) => {
+      if (e.source !== f.contentWindow || e.origin !== host || typeof e.data !== 'string') return;
+      let m;
+      try { m = JSON.parse(e.data); } catch { return; }
+      const what = m?.method, p = m?.params;
+      if (what === 'peertube::__ready' && p?.type === 'publish-request') {
+        f.contentWindow.postMessage(JSON.stringify({ method: what, params: { type: 'publish-reply', publish: [] } }), host);
+      } else if (what === 'peertube::ready') { pt.ready = true; this.apply(); }
+      else if (what === 'peertube::playbackStatusUpdate' && typeof p?.position === 'number') {
+        this.moved(p.position, true, PT_CLEAR);
+        if (!pt.began && pt.state === 'playing' && pt.time > pt.from) { pt.began = true; start(); }      // until then the watchdog may still give up
+      }
+      else if (what === 'peertube::playbackStatusChange') {
+        pt.ready = true;
+        if (p === 'playing') { pt.state = p; pt.from = pt.time; this.apply(); this.curtain(1); }
+        else if (p === 'paused') { pt.state = p; this.curtain(2); }
+        else if (p === 'ended') end();
+      }
+    });
+    window.addEventListener('message', this.onMessage);
+    this.mount.append(f);
+  }
+
+  /** The clip's own clock says `time`. Once it has run for `clear` seconds there is a clean picture. */
+  moved(time, running, clear) {
+    const vk = this.vk;
+    if (!running || Math.abs(time - vk.time) > 1) vk.from = time;      // a jump: count afresh
+    vk.time = time;
+    if (vk.state === 'playing' && running && time - vk.from >= clear && this.on.covered()) { clearTimeout(this.coverTimer); this.on.cover(null); }
   }
 
   iframe(item, at) {

@@ -24,6 +24,7 @@ Method: reading the code, plus Semgrep, Gitleaks, Trivy, zizmor and an OWASP ZAP
 - YouTube's player script runs in the page. YouTube changes it without notice, so its content cannot be pinned.
 - YouTube's own frame is not sandboxed, because its script creates it.
 - `hls.js` is a vendored copy (1.6.13), which Dependabot does not track. Check its releases by hand.
+  Use the full build: the "light" one cannot play separate sound tracks, which is how Reddit stores sound.
 - Embedded sites receive the viewer's IP address when a video plays, as with any embed.
 
 ZAP rules that do not apply are listed with reasons in `.github/zap.conf`.
