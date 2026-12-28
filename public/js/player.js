@@ -16,6 +16,8 @@ function youtubeApi() {
 // ms each player's own overlay takes to clear once a video is rolling. VK is timed by the video's own clock, because it
 // says "started" before a slow video moves; its figure here is only for when that clock stays silent.
 const VEIL = { y: 5200, v: 12000 };
+// Bilibili's player tells the page nothing. Its pictures appeared 0.8 to 4 s after its page had loaded, mostly near 2.
+const BILI = { shown: 5000, lag: 2000 };
 const VK_CLEAR = 1.3;                   // seconds of moving picture after which VK's controls are gone
 
 /** Players that say when their picture is clean. The TV keeps its satellite screen up, and them silent, until then. */
@@ -56,12 +58,12 @@ export class Player {
     clearTimeout(this.endTimer);
     this.hls?.destroy(); this.hls = null;
     try { this.yt?.destroy(); } catch { /* already gone */ }
-    this.yt = null; this.vk = null;
+    this.yt = null; this.vk = null; this.held = null;
     if (this.video) { this.video.pause(); this.video.removeAttribute('src'); this.video.load(); this.video = null; }
     if (this.onMessage) { window.removeEventListener('message', this.onMessage); this.onMessage = null; }
     this.frame = null;
     clearTimeout(this.wakeTimer); clearTimeout(this.coverTimer); clearTimeout(this.stall);
-    this.mount.classList.remove('handsoff', 'awake');
+    this.mount.classList.remove('handsoff', 'awake', 'bars');
     this.mount.replaceChildren();
   }
 
@@ -70,7 +72,7 @@ export class Player {
     if (this.video) return this.video.currentTime;
     if (this.yt) return this.yt.getCurrentTime?.() || 0;
     if (this.vk) return this.vk.time;
-    return this.at + (Date.now() - this.since) / 1000;
+    return this.held ?? this.at + Math.max(0, Date.now() - this.since) / 1000;
   }
 
   /** 0 to 1: how close this clip is to showing a picture. Measured where the player tells us, estimated where not. */
@@ -251,10 +253,22 @@ export class Player {
   embed(item, at, start, end) {
     // These players do not report back reliably, so the clock decides when they are done.
     const f = this.iframe(item, at);
-    if (item.p === 'n') this.niconico(f, start, end); else f.addEventListener('load', start, { once: true });
+    if (item.p === 'n') this.niconico(f, start, end); else if (item.p === 'b') this.bilibili(f, start, end); else f.addEventListener('load', start, { once: true });
     this.frame = f;
     this.mount.append(f);
-    this.endTimer = setTimeout(end, (item.d - at + 8) * 1000);
+    if (item.p !== 'b') this.endTimer = setTimeout(end, (item.d - at + 8) * 1000);
+  }
+
+  /** Bilibili keeps its title and controls on screen for the whole clip and takes no orders. The "bars" style makes its
+   *  frame taller than the screen, which puts them out of sight. The satellite hides the loading screen by the clock. */
+  bilibili(f, start, end) {
+    this.mount.classList.add('handsoff', 'bars');
+    f.addEventListener('load', () => {                      // again whenever setAudio() reopens it
+      clearTimeout(this.coverTimer); clearTimeout(this.endTimer);
+      this.since = Date.now() + BILI.lag;
+      this.coverTimer = setTimeout(start, BILI.shown);
+      this.endTimer = setTimeout(end, (this.item.d - this.at + 1) * 1000);      // before its "play again" screen
+    });
   }
 
   niconico(f, start, end) {
@@ -296,13 +310,18 @@ export class Player {
     this.yt.setOption('captions', 'track', { languageCode: (tracks.find((t) => t.languageCode?.startsWith(mine)) || tracks[0]).languageCode });
   }
 
-  paused() { return this.video ? this.video.paused && !this.video.ended : this.vk ? this.vk.state === 'paused' : this.yt?.getPlayerState?.() === 2; }
+  paused() { return this.held != null || (this.video ? this.video.paused && !this.video.ended : this.vk ? this.vk.state === 'paused' : this.yt?.getPlayerState?.() === 2); }
 
   /** Pause or carry on. False if this source's player takes no orders. */
   toggle() {
     const p = this.paused();
     if (this.video) { if (p) { this.video.play(); this.on.cover(null); } else { this.video.pause(); this.on.cover('pause'); } return true; }
     if (this.vk) { if (this.vk.state) this.vk.send(p ? 'play' : 'pause'); return !!this.vk.state; }
+    if (this.item?.p === 'b') {         // cannot be told to pause, so close it and open it again at the same point
+      const at = this.position();
+      if (p) { this.on.cover('static'); this.load(this.item, at, this.muted); } else { this.stop(); this.held = at; this.on.cover('pause'); }
+      return true;
+    }
     if (!this.yt?.pauseVideo) return false;
     if (p) this.yt.playVideo(); else this.yt.pauseVideo();
     return true;
@@ -332,7 +351,9 @@ export class Player {
     if (!this.frame || was === muted) return;
     if (this.item.p === 'n') { this.sendNico?.('mute', { mute: muted }); return; }
     // A plain embed takes its mute state from its address only, so reopen it at the same point.
-    this.frame.src = FRAMES[this.item.p](this.item.v, Math.floor(this.at + (Date.now() - this.since) / 1000), muted);
+    const at = Math.floor(this.position());
+    if (this.item.p === 'b') { this.at = at; this.since = Date.now(); this.on.cover('static'); }
+    this.frame.src = FRAMES[this.item.p](this.item.v, at, muted);
   }
 
   apply() {

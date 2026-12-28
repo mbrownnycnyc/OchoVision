@@ -699,6 +699,8 @@ try {
   guide = await r.json();
   // VK answers "Access denied" to pages opened by a bare IP address; any host name is fine.
   if (/^[\d.]+$|^\[/.test(location.hostname)) guide.items = guide.items.filter((x) => x.p !== 'v');
+  // Bilibili gives phones a different player, which does not start by itself and often shows an error. This is its own test for a phone.
+  if (/AppleWebKit.*Mobile/.test(navigator.userAgent)) guide.items = guide.items.filter((x) => x.p !== 'b');
   filters = { ...defaults(guide), ...store.get('filters', {}) };
   filters.y0 = Math.max(guide.from, filters.y0); filters.y1 = Math.min(guide.to, filters.y1);
   rebuild();

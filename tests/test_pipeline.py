@@ -141,6 +141,21 @@ class Headers(unittest.TestCase):
             self.assertIn("https://" + "".join(host), frame_src(items).split())
 
 
+class Bilibili(unittest.TestCase):
+    def test_length_is_that_of_the_first_part(self):
+        import verify
+        real = verify.text
+        try:
+            verify.text = lambda url: '{"code":0,"data":[{"duration":612},{"duration":444}]}'
+            self.assertEqual(verify.check_bilibili("BV14Z4y1q7Na"), {"ok": True, "dur": 612})
+            verify.text = lambda url: '{"code":-404}'
+            self.assertFalse(verify.check_bilibili("BV14Z4y1q7Na")["ok"])
+            verify.text = lambda url: '{"code":-412}'
+            self.assertRaises(verify.Throttled, verify.check_bilibili, "BV14Z4y1q7Na")
+        finally:
+            verify.text = real
+
+
 class Throttling(unittest.TestCase):
     def test_blank_reply_is_not_a_verdict(self):
         import verify
