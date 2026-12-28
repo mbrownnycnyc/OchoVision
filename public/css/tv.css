@@ -61,6 +61,10 @@ button { cursor: pointer; }
 #mount, #mount > * { width: 100%; height: 100%; border: 0; display: block; }
 #mount.handsoff:not(.awake) iframe { pointer-events: none; }
 #screen.guiding #mount iframe { pointer-events: none; }
+/* Bilibili's controls never leave. They take up to 126px at the top and bottom of its frame: draw it at three times the size,
+   shrink it back, and let those edges hang outside the screen. */
+#mount.bars { overflow: hidden; }
+#mount.bars:not(.nopip) > iframe { position: absolute; left: 0; top: -44px; width: 300%; height: calc(300% + 264px); transform: scale(.333333); transform-origin: 0 0; }
 #mount.nopip > * { width: 100px; height: 100px; }
 #mount video { object-fit: contain; background: #000; }
 #static { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; opacity: 0; pointer-events: none; image-rendering: pixelated; }

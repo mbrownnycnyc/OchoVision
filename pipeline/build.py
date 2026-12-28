@@ -128,8 +128,8 @@ def main():
         if m in seen:
             continue
         seen.add(m)
-        v = (verify.known(m) or {}) if h["p"] in "ya" else {}
-        if h["p"] in "ya" and (not v.get("ok") or verify.needs_short_check(m, v)):
+        v = (verify.known(m) or {}) if h["p"] in "yab" else {}
+        if h["p"] in "yab" and (not v.get("ok") or verify.needs_short_check(m, v)):
             continue
         r, reason = rate(h["sport"], [h["title"]], False, v.get("age", 0))
         if r == 0 and (h["via"] == "native" or h["p"] in "pv"):     # titles we cannot read, or sites with little moderation

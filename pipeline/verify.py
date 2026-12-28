@@ -139,6 +139,17 @@ def check_archive(vid):
             "title": title if isinstance(title, str) else title[0], "date": re.sub(r"\D", "", str(md.get("publicdate") or ""))[:8]}
 
 
+def check_bilibili(vid):
+    """One entry can hold several videos. The search adds their lengths up, but the embedded player shows only the first."""
+    r = json.loads(text(f"https://api.bilibili.com/x/player/pagelist?bvid={vid}"))
+    if r["code"] in (-404, 62002, 62004):
+        return {"ok": False, "why": f"Bilibili {r['code']}"}
+    if r["code"] != 0:
+        raise Throttled(f"Bilibili {r['code']}")
+    dur = r["data"][0]["duration"]
+    return {"ok": dur > 0, "dur": dur}
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a):
         return None
@@ -204,7 +215,7 @@ def check(m, gap=0.0):
     if stop.is_set():
         return None
     try:
-        r = r or {"r": lambda: check_reddit(m[1]), "i": lambda: check_imgur(m[1]), "a": lambda: check_archive(m[1])}.get(m[0], lambda: check_other(m))()
+        r = r or {"r": lambda: check_reddit(m[1]), "i": lambda: check_imgur(m[1]), "a": lambda: check_archive(m[1]), "b": lambda: check_bilibili(m[1])}.get(m[0], lambda: check_other(m))()
         if needs_short_check(m, r):
             r["short"] = is_short(m[1])             # kept, but only aired inside clip reels
     except Throttled:

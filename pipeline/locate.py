@@ -386,7 +386,7 @@ def main():
     if a.search_only:
         return
     # YouTube results still need the embed, age and Shorts checks, which build.py enforces.
-    done = verify.check_all([(h["p"], h["id"]) for h in out if h["p"] == "a"] + top_up(out, HAVE))
+    done = verify.check_all([(h["p"], h["id"]) for h in out if h["p"] in "ab"] + top_up(out, HAVE))
     by = {}
     for h in out:
         by[h["p"], h["via"]] = by.get((h["p"], h["via"]), 0) + 1
